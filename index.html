@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dari Planck ke Semesta</title>
+<meta name="claude:search" content="Perjalanan zoom interaktif 3D melintasi 62 orde besaran, dari panjang Planck sampai alam semesta teramati. Gulir ke bawah untuk menjauh dan melewati 48 perhentian: proton, atom, DNA, manusia, Monas, Menara Eiffel, Bumi, Matahari, Betelgeuse, lubang hitam TON 618, Bima Sakti. Tampilan ruang angkasa gelap dengan label objek yang bisa diketuk, katalog, dan penggeser skala. Ada glosarium istilah sains yang bisa dicari. Ditutup dengan QS Al-Qamar ayat 49. Mirip Scale of the Universe atau Powers of Ten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+/* Tema ruang gelap untuk seluruh perjalanan; tiap skala memberi semburat warnanya sendiri lewat --halo */
+:root{color-scheme:dark;--bg:#04070f;--halo:#052326;--ink:#eef4fb;--dim:#a9b8cb;--hot:#a5dcff;--line:#ffffff24;--glass:#0a1220d9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;touch-action:pan-y}
+h1,h2,.num{font-family:Sora,Figtree,system-ui,sans-serif;font-weight:300;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#halo{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--halo) 62%,transparent),transparent 62vmax)}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+header h1{font-size:14px;font-weight:600;line-height:1.2;max-width:9em}
+header nav{display:flex;gap:8px;flex:none}
+header button{font-weight:600;font-size:14px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--glass)}
+@media(min-width:900px){#halo{background:radial-gradient(circle at 70% 50%,color-mix(in srgb,var(--halo) 62%,transparent),transparent 52vmax)}header{padding:18px 28px}header h1{font-size:17px;max-width:none}}
+@media(max-width:380px){header h1{font-size:13px}header button{padding:0 11px;font-size:13px}}
+</style>
+<div id="halo" aria-hidden="true"></div><canvas id="stage" aria-hidden="true"></canvas>
+<header><h1>Dari Planck ke Semesta</h1><nav aria-label="Halaman"><button id="glosBtn" aria-haspopup="dialog">Glosarium</button><button id="menuBtn" aria-haspopup="dialog" >Katalog</button></nav></header>
+<script>/* layar pembuka; kalau mesin 3D gagal dimuat, isi halaman tetap bisa dibaca */
+document.documentElement.classList.add('intro');setTimeout(()=>window.siap||document.documentElement.classList.remove('intro'),12000)</script>
+
+<style>
+#intro{display:none}
+.intro #intro{display:flex;flex-direction:column;justify-content:flex-end;position:fixed;z-index:3;inset:0;padding:0 24px 40px;background:linear-gradient(transparent 38%,#04070fd0 72%)}
+.intro body{overflow:hidden}.intro header h1,.intro main,.intro #bar,.intro #labels,.dive main,.dive #labels{visibility:hidden}.intro article,.dive article{display:none!important}
+#intro h2{font-size:clamp(40px,11vw,84px);line-height:1.02;letter-spacing:-.045em}
+#intro p{margin:14px 0 22px;max-width:40ch;font-size:17px;color:var(--dim)}
+#start{align-self:flex-start;height:54px;padding:0 28px;border-radius:27px;background:var(--ink);color:#04070f;font-weight:600;font-size:17px}
+#start[disabled]{opacity:.55;cursor:default}
+#load{margin-top:20px;font-size:14px;color:var(--dim);max-width:320px}
+#load i{display:block;height:2px;margin-top:8px;background:var(--line)}#load b{display:block;height:100%;width:0;background:var(--hot)}
+@media(min-width:900px){.intro #intro{justify-content:center;padding:0 5vw;background:linear-gradient(90deg,#04070fd0 30%,transparent 62%)}#intro h2{max-width:11ch;text-wrap:balance}}
+</style>
+<div id="intro"><h2>Dari Planck ke Semesta</h2><p>Satu perjalanan melewati 62 orde besaran, dari ukuran terkecil dalam fisika sampai batas pandangan kita. Gulir untuk menjauh, geser untuk memutar, dan ketuk label untuk mendatangi objeknya.</p><button id="start" disabled>Mulai dari yang terkecil</button><div id="load"><span id="loadT">Memuat mesin 3D</span><i><b id="loadB"></b></i></div></div>
+
+<style>
+article{max-width:640px;margin:0 auto;padding:72px 20px 24px}
+article .kat{font-size:14px;font-weight:600;color:var(--dim)}
+article .num{font-size:17px;font-weight:600;color:var(--hot);font-variant-numeric:tabular-nums}
+article h2{font-size:clamp(30px,8.4vw,58px);line-height:1.05;letter-spacing:-.04em;margin:2px 0 8px;text-wrap:balance}
+article p{margin:0;max-width:52ch}
+article .cmp{margin-top:8px;color:var(--dim)}
+article dl{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--glass);max-width:460px}
+article dl div{padding:7px 12px}article dl div+div{border-left:1px solid var(--line)}
+article dt{font-size:13px;color:var(--dim)}article dd{margin:0;font:600 16px/1.3 Sora,sans-serif}
+article dd sup{font-size:.68em;line-height:0}
+.js article{position:fixed;z-index:2;left:0;bottom:0;margin:0;width:100%;padding:70px 20px 112px;visibility:hidden;pointer-events:none;background:linear-gradient(transparent,#04070fd9 90px)}
+.js article.on{visibility:visible}
+.w{display:inline-block}
+article h2.ar{font:400 clamp(34px,8.6vw,54px)/1.75 Amiri,"Noto Naskh Arabic","Geeza Pro",serif;letter-spacing:0;text-align:right;margin:0 0 8px;max-width:560px}
+article .mean{font-size:20px;font-weight:600;line-height:1.4}
+article .src{margin-top:8px;font-size:14px;color:var(--dim)}
+article .t{color:inherit;padding:4px 0;pointer-events:auto;text-decoration:underline dotted 1.5px var(--hot);text-underline-offset:4px}
+article #again{pointer-events:auto;align-self:flex-start;margin-top:14px;padding:0 20px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:600}
+@media(min-width:900px){.js article{bottom:0;top:0;width:min(46vw,600px);padding:0 20px 90px 5vw;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#04070ff2 50%,transparent)}article p{font-size:18px}article .num{font-size:20px}}
+@media(max-height:700px) and (max-width:899px){article p{font-size:15px;line-height:1.42}article dl{display:none}}
+</style>
+<main id="stops"></main>
+<div id="track" aria-hidden="true"></div>
+
+<style>
+#bar{display:none}
+.js #bar{position:fixed;z-index:4;inset:auto 0 0;display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:0 4px;padding:0 14px 10px 20px;background:linear-gradient(transparent,var(--bg) 40%)}
+#scrub{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:none}
+#scrub::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--hot) var(--at,0%),#ffffff38 var(--at,0%))}
+#scrub::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--hot) var(--at,0%),#ffffff38 var(--at,0%))}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:var(--ink);border:5px solid #1b3550}
+#scrub::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:5px solid #1b3550}
+#live{font-size:23px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
+#live sup{font-size:.62em;line-height:0;vertical-align:.62em}
+#bar small{display:block;font:500 13px/1.3 Figtree,sans-serif;margin-top:4px;color:var(--dim)}
+#bar button{display:grid;place-items:center;border-radius:50%}
+#bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#play{background:var(--ink);color:var(--bg)}#play svg{fill:currentColor;stroke:none}
+#labels button{position:fixed;left:0;top:0;z-index:3;min-width:0;padding:0 4px;font-size:13px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap;text-shadow:0 0 6px #04070f,0 0 2px #04070f;visibility:hidden}
+#labels small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+@media(min-width:900px){.js #bar{padding:0 28px 18px}}
+</style>
+<div id="labels"></div>
+<nav id="bar" aria-label="Kendali perjalanan">
+  <input id="scrub" type="range" min="0" value="0" step="0.001" aria-label="Posisi perjalanan" autocomplete="off">
+  <div id="live" class="num" aria-hidden="true"><span id="liveN">10<sup>−35</sup> m</span><small id="liveU"></small></div>
+  <button id="prev" aria-label="Ukuran lebih kecil"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button id="play" aria-label="Putar otomatis"><svg viewBox="0 0 24 24"><path id="playP" d="M8 5l11 7-11 7z"/></svg></button>
+  <button id="next" aria-label="Ukuran lebih besar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+</nav>
+
+<style>
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(440px,100%);height:100%;max-height:none;max-width:none;background:#080e1a;color:var(--ink);border-left:1px solid var(--line);overscroll-behavior:contain}
+dialog::backdrop{background:#02040899}
+dialog>div{position:sticky;top:0;z-index:1;background:#080e1a;padding:10px 20px 0}
+dialog .top{display:flex;justify-content:space-between;align-items:center}
+dialog h2{font-size:26px;letter-spacing:-.03em}
+dialog input[type=search]{width:100%;height:48px;border:1px solid #ffffff4d;border-radius:12px;background:#111b2c;color:var(--ink);font:500 16px Figtree,sans-serif;padding:0 14px;margin:6px 0 12px}
+dialog h3{font:600 17px/1.2 Sora,sans-serif;color:var(--hot);margin:0;padding:18px 20px 8px}
+dialog ol{list-style:none;margin:0;padding:0 8px}
+#list button{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;width:100%;padding:0 12px;text-align:left;border-radius:10px}
+#list button::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--c) 45%,#0008)}
+#list button:hover,#list [aria-current]{background:#17253b}
+#list span:last-child{white-space:nowrap;font-size:14px;color:var(--dim)}
+dialog p{margin:0;padding:18px 20px 28px;font-size:14px;color:var(--dim)}
+</style>
+<dialog id="menu" aria-label="Katalog objek">
+  <div><div class="top"><h2>Katalog objek</h2><button id="closeMenu">Tutup</button></div><input id="menuQ" type="search" placeholder="Cari objek" aria-label="Cari objek" autocomplete="off"></div>
+  <div id="list" style="position:static;padding:0"></div>
+  <p>Ukuran objek yang tampil bersamaan sesuai skala. Jarak antarobjek, warna, dan bentuk benda subatom adalah ilustrasi. Pada ketiga lubang hitam, bagian gelapnya digambar seukuran cakrawala peristiwa; aslinya bayangan itu tampak sekitar 2,6 kali lebih lebar. Foto Jupiter: NASA, ESA, A. Simon (Goddard Space Flight Center), dan M.H. Wong (University of California, Berkeley).</p>
+</dialog>
+
+<style>
+#glos{width:100%;max-width:100%;margin:0;border:0;scroll-padding-top:150px}
+#glos>div{display:block;padding:0}
+#glos .in{max-width:1180px;margin:0 auto;padding:0 20px}
+#glos .top{padding-top:8px}#glos h2{font-size:30px}
+#glosList{display:block;font-weight:400}
+#glos section{padding-top:22px}
+#glos h3{font:600 19px/1.2 Sora,sans-serif;color:var(--hot);margin:0;padding:0 0 8px;border-bottom:1px solid #ffffff66}
+#glos dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:36px}
+#glos dl>div{padding:14px 0;border-bottom:1px solid var(--line)}
+#glos dt{font:600 17px/1.3 Sora,sans-serif}
+#glos dd{margin:3px 0 0;max-width:62ch}
+#glos dd button{display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:var(--hot);text-decoration:underline;text-underline-offset:3px;padding:0 12px 0 0}
+#glos .hit{background:#1b3a57;box-shadow:-10px 0 #1b3a57,10px 0 #1b3a57}
+#glos p{padding:20px 0 40px;font-size:15px}
+</style>
+<dialog id="glos" aria-labelledby="glosH">
+  <div><div class="in"><div class="top"><h2 id="glosH">Glosarium</h2><button id="closeGlos">Tutup</button></div>
+  <input id="glosQ" type="search" placeholder="Cari istilah, misalnya kuasar" aria-label="Cari istilah" autocomplete="off"></div></div>
+  <div class="in" id="glosList" style="position:static;background:none"></div>
+</dialog>
+
+<script>
+/* DATA: m = ukuran (meter), bg = warna latar, L = latar terang, o = geseran dari objek sebelumnya (kelipatan ukuran sendiri) */
+const STOPS=[
+{k:'planck',n:'Panjang Planck',m:1.616e-35,u:'1,6 × 10⁻³⁵ m',bg:'#052326',t:'Di sini gravitasi dan mekanika kuantum sama-sama berpengaruh, dan teori fisika kita belum bisa menggabungkan keduanya. Ruang mungkin bergejolak seperti busa, tetapi itu masih dugaan.',c:'Kalau atom hidrogen dibesarkan seukuran alam semesta teramati, panjang Planck baru setinggi Monas.'},
+{k:'gurun',n:'Wilayah tak terjamah',m:1e-26,u:'sekitar 10⁻²⁶ m',bg:'#06292f',t:'Dari panjang Planck sampai quark terbentang sekitar 16 orde besaran tanpa satu pun benda yang kita kenal. Mungkin ada sesuatu di sini, mungkin juga kosong.',c:'Pemercepat partikel terkuat baru bisa menyelidik sampai kira-kira 10⁻¹⁹ m.'},
+{k:'quark',n:'Quark',m:1e-18,u:'kurang dari 10⁻¹⁸ m',bg:'#082f3d',t:'Quark adalah penyusun proton dan neutron. Sejauh pengukuran kita, ia tidak punya bagian dalam dan berperilaku seperti titik. Angka ini batas atas, bukan ukuran sebenarnya.',c:'Quark tidak pernah ditemukan sendirian: ia selalu terikat dengan quark lain.'},
+{k:'proton',n:'Proton',m:1.7e-15,u:'1,7 femtometer',bg:'#0a3550',t:'Dua quark up dan satu quark down, diikat oleh gluon. Massa ketiga quark itu hanya sekitar 1% dari massa proton. Sisanya berasal dari energi gerak dan ikatan di dalamnya.',c:'Jadi, sebagian besar massa tubuhmu sebenarnya adalah energi.'},
+{k:'inti',n:'Inti atom karbon',m:5e-15,u:'sekitar 5 femtometer',bg:'#0b3c5f',fi:[2.5,1.3],t:'Enam proton dan enam neutron berdesakan. Proton saling menolak karena muatannya sama, tetapi gaya nuklir kuat menahan mereka tetap bersatu.',c:'Lebih dari 99,9% massa atom terkumpul di titik sekecil ini.'},
+{k:'atom',n:'Atom karbon',m:1.5e-10,u:'sekitar 0,15 nanometer',bg:'#0d4a6b',t:'Elektron tidak mengorbit seperti planet. Ia menempati awan peluang: makin padat awannya, makin besar kemungkinan elektron ditemukan di sana.',c:'Kalau intinya sebesar kelereng 1 cm, tepi atomnya sekitar 150 meter dari situ.'},
+{k:'dna',n:'DNA',m:2e-9,u:'lebar 2 nanometer',bg:'#0f5d6b',t:'Dua untai yang saling memilin menyimpan instruksi untuk membangun makhluk hidup, ditulis hanya dengan empat huruf kimia: A, T, G, dan C.',c:'DNA dari satu sel manusia, kalau direntangkan, panjangnya sekitar 2 meter.'},
+{k:'virus',n:'Virus corona',m:1e-7,u:'sekitar 100 nanometer',bg:'#cfe6d6',o:[.56,.2],t:'Hanya materi genetik yang terbungkus protein dan lemak. Virus tidak bisa berkembang biak sendiri, jadi ia membajak sel untuk menggandakan diri.',c:'Lebih kecil dari panjang gelombang cahaya tampak, jadi mikroskop cahaya biasa tidak bisa memperlihatkan bentuknya.'},
+{k:'bakteri',n:'Bakteri E. coli',m:2e-6,u:'sekitar 2 mikrometer',bg:'#f3dfa6',o:[-.2,.36],t:'Satu sel yang hidup mandiri: makan, bergerak dengan flagela, dan membelah diri. Sebagian besar jenis E. coli tinggal di usus tanpa membuat kita sakit.',c:'Dalam kondisi ideal, satu bakteri menjadi dua dalam waktu sekitar 20 menit.'},
+{k:'darah',n:'Sel darah merah',m:7.5e-6,u:'7,5 mikrometer',bg:'#f7c6b8',o:[.55,-.2],t:'Bentuknya cekung di kedua sisi, sehingga luas permukaannya besar dan ia lentur melewati pembuluh yang sangat sempit. Inti selnya dibuang demi ruang untuk hemoglobin.',c:'Setiap sel bekerja sekitar 120 hari sebelum didaur ulang tubuh.'},
+{k:'rambut',n:'Sehelai rambut',m:8e-5,u:'tebal sekitar 0,08 milimeter',bg:'#f1d3a8',o:[.6,0],t:'Di sekitar ukuran inilah mata telanjang mulai menyerah. Permukaan rambut tertutup sisik keratin yang tersusun seperti genting.',c:'Pada skala logaritmik, ini kira-kira titik tengah antara panjang Planck dan alam semesta teramati.'},
+{k:'semut',n:'Semut',m:5e-3,u:'sekitar 5 milimeter',bg:'#e6dc9c',o:[.1,.3],t:'Semut bisa mengangkat beban berkali-kali lipat berat badannya. Rahasianya adalah ukuran: saat benda mengecil, beratnya turun jauh lebih cepat daripada kekuatan ototnya.',c:'Semut sebesar manusia justru tidak akan sanggup menopang tubuhnya sendiri.'},
+{k:'bola',n:'Bola basket',m:.24,u:'sekitar 24 sentimeter',bg:'#f0b98a',o:[.55,.1],t:'Bola basket memantul karena udara di dalamnya termampatkan saat menyentuh lantai, lalu mendorong balik. Bintil di kulitnya membuat bola tidak licin digenggam.',c:'Kalau Bumi sebesar bola basket, Bulan sebesar bola tenis yang berjarak sekitar 7 meter.'},
+{k:'manusia',n:'Manusia',m:1.7,u:'sekitar 1,7 meter',bg:'#bfe3ee',o:[.3,.42],t:'Kamu ada di sini. Tubuhmu tersusun dari sekitar 30 triliun sel, dan setiap selnya berisi triliunan atom.',c:'Dari sini ke Planck ada 35 orde besaran. Ke tepi alam semesta teramati, 27 orde.'},
+{k:'paus',n:'Paus biru',m:30,u:'hingga 30 meter',bg:'#0d6c96',o:[.05,.22],t:'Hewan terbesar yang diketahui pernah hidup. Air menopang bobotnya, sesuatu yang tidak bisa dilakukan daratan untuk tubuh seberat ini.',c:'Panjangnya setara sekitar 17 orang dewasa berbaring berjajar.'},
+{k:'monas',n:'Monas',m:132,u:'132 meter',bg:'#a9d9ec',fi:[2.8,1.4],o:[.34,.2],t:'Tugu di jantung Jakarta ini memakai bentuk lingga dan yoni. Lidah api perunggu di puncaknya berlapis emas.',c:'Sedikit lebih tinggi dari empat paus biru yang ditumpuk tegak.'},
+{k:'eiffel',n:'Menara Eiffel',m:330,u:'330 meter',bg:'#f3cfb4',fi:[2.4,1.3],o:[.5,.3],t:'Lebih dari 18.000 potongan besi disatukan oleh sekitar 2,5 juta paku keling. Menara ini semula hanya diizinkan berdiri 20 tahun, lalu dipertahankan karena berguna sebagai antena radio.',c:'Tingginya dua setengah kali Monas. Saat musim panas, besinya memuai dan menara bertambah tinggi beberapa sentimeter.'},
+{k:'everest',n:'Gunung Everest',m:8849,u:'8.849 meter',bg:'#5fb0da',o:[.75,.4],t:'Lempeng India masih terus menumbuk Eurasia, jadi Himalaya masih terangkat beberapa milimeter per tahun. Di puncaknya, tekanan udara hanya sekitar sepertiga dari di permukaan laut.',c:'Setara 67 Monas yang ditumpuk.'},
+{k:'bulan',n:'Bulan',m:3.474e6,u:'3.474 kilometer',bg:'#10233f',o:[.5,.45],t:'Kemungkinan besar terbentuk dari puing tabrakan Bumi muda dengan benda seukuran Mars. Gravitasinya menggerakkan pasang surut laut kita.',c:'Bulan menjauh dari Bumi sekitar 3,8 cm per tahun.'},
+{k:'bumi',n:'Bumi',m:1.2742e7,u:'12.742 kilometer',bg:'#081730',o:[.66,.1],t:'Satu-satunya tempat yang kita tahu dihuni kehidupan. Semua orang yang pernah kamu dengar namanya lahir di bola ini.',c:'Di antara Bumi dan Bulan muat sekitar 30 Bumi yang berjajar.'},
+{k:'jupiter',n:'Jupiter',m:1.3982e8,u:'139.820 kilometer',bg:'#0c101c',o:[.6,.15],t:'Planet terbesar di tata surya, sebagian besar hidrogen dan helium. Bintik Merah Besarnya adalah badai yang lebih lebar dari Bumi.',c:'Sebelas Bumi muat berjajar di sepanjang garis tengahnya.'},
+{k:'matahari',n:'Matahari',m:1.3927e9,u:'1,39 juta kilometer',bg:'#200a04',o:[.62,.1],t:'Di intinya, sekitar 600 juta ton hidrogen berubah menjadi helium setiap detik. Matahari menyimpan 99,8% massa seluruh tata surya.',c:'Cahayanya butuh sekitar 8 menit 20 detik untuk sampai ke matamu.'},
+{k:'sirius',n:'Sirius',m:2.38e9,u:'2,4 juta kilometer',bg:'#0a1c3c',o:[.85,.05],t:'Bintang paling terang di langit malam. Ia lebih panas dari Matahari sehingga tampak putih kebiruan, dan jaraknya hanya 8,6 tahun cahaya. Ia ditemani katai putih kecil bernama Sirius B.',c:'Lebarnya 1,7 kali Matahari, tetapi cahayanya sekitar 25 kali lebih kuat.'},
+{k:'vega',n:'Vega',m:3.8e9,u:'3,8 juta kilometer',bg:'#10264a',o:[.86,.04],t:'Bintang ini berputar sekali dalam sekitar 16 jam, padahal Matahari butuh hampir sebulan. Karena secepat itu, bagian khatulistiwanya menggembung dan bentuknya jadi gepeng.',c:'Lebar khatulistiwanya 2,7 kali Matahari, sekitar 13% lebih besar daripada garis tengah kutubnya.'},
+{k:'pollux',n:'Pollux',m:1.25e10,u:'12,5 juta kilometer',bg:'#24140a',fi:[2.9,1.4],o:[.7,.08],t:'Raksasa merah terdekat dari Bumi, berjarak 34 tahun cahaya, dan bintang paling terang di rasi Gemini. Pada 2006 diumumkan ada planet raksasa yang mengelilinginya, walau sebagian peneliti masih meragukannya.',c:'Sekitar 9 kali Matahari.'},
+{k:'sgra',n:'Sagittarius A*',m:2.54e10,v:2.1,u:'25 juta kilometer',bg:'#120a08',fi:[1.5,.8],o:[2,.1],t:'Lubang hitam di pusat Bima Sakti, dengan massa sekitar 4 juta Matahari. Ukuran ini adalah garis tengah cakrawala peristiwanya, batas tempat cahaya pun tidak bisa kembali.',c:'Massanya jutaan Matahari, tetapi masih muat di dalam orbit Merkurius.'},
+{k:'arcturus',n:'Arcturus',m:3.54e10,u:'35 juta kilometer',bg:'#25100a',o:[2,0],t:'Raksasa merah berjarak 37 tahun cahaya. Massanya mirip Matahari, tetapi hidrogen di intinya sudah habis sehingga lapisan luarnya mengembang.',c:'Lebarnya 25 kali Matahari. Kira-kira begini juga nasib Matahari miliaran tahun lagi.'},
+{k:'aldebaran',n:'Aldebaran',m:6.13e10,u:'sekitar 61 juta kilometer',bg:'#2a1206',o:[.84,.04],t:'Mata merah rasi Taurus, berjarak sekitar 65 tahun cahaya. Namanya dari bahasa Arab yang berarti sang pengikut, karena ia tampak mengikuti gugus Pleiades melintasi langit.',c:'Sekitar 44 kali Matahari, padahal massanya hampir sama.'},
+{k:'rigel',n:'Rigel',m:1.03e11,u:'sekitar 100 juta kilometer',bg:'#0a1a44',o:[.85,.02],t:'Maharaksasa biru di kaki rasi Orion. Bintang semasif ini membakar bahan bakarnya dengan boros: umurnya baru jutaan tahun, tetapi hidrogen di intinya sudah habis.',c:'Lebarnya sekitar 74 kali Matahari, dan cahayanya kira-kira 120.000 kali lebih kuat.'},
+{k:'orbitbumi',n:'Orbit Bumi',m:2.992e11,u:'299 juta kilometer',bg:'#071226',fi:[2.8,1.3],o:[.74,.12],t:'Lintasan yang kita tempuh setiap tahun, dengan orbit Merkurius dan Venus di dalamnya. Jari-jarinya, sekitar 150 juta kilometer, dipakai sebagai satu satuan astronomi. Planetnya sengaja dibesarkan.',c:'Sambil membaca ini, kamu melaju bersama Bumi sekitar 30 kilometer setiap detik.'},
+{k:'antares',n:'Antares',m:9.46e11,u:'sekitar 950 juta kilometer',bg:'#2a0a08',fi:[2.6,1.3],o:[.72,.05],t:'Jantung rasi Scorpius. Namanya berarti tandingan Mars karena warnanya sama-sama merah. Maharaksasa ini kelak akan meledak sebagai supernova.',c:'Sekitar 680 kali Matahari. Kalau menggantikan Matahari, permukaannya melewati orbit Mars.'},
+{k:'betelgeuse',n:'Betelgeuse',m:1.06e12,u:'sekitar 1,1 miliar kilometer',bg:'#2b0e06',o:[1.0,.03],t:'Bahu merah rasi Orion. Pada akhir 2019 ia mendadak meredup, dan penyebabnya ternyata awan debu yang disemburkannya sendiri. Ukurannya berdenyut dan perkiraannya masih beragam.',c:'Sekitar 760 kali Matahari. Kalau meledak, ia bisa terlihat di siang hari.'},
+{k:'uyscuti',n:'UY Scuti',m:1.265e12,u:'sekitar 1,3 miliar kilometer',bg:'#260b0a',o:[.97,0],t:'Lama dijuluki bintang terbesar dengan perkiraan 1.708 kali Matahari. Pengukuran jarak yang baru menunjukkan ia lebih dekat dari dugaan, jadi ukurannya ikut menyusut.',c:'Perkiraan tahun 2023: sekitar 909 kali Matahari.'},
+{k:'vycma',n:'VY Canis Majoris',m:1.976e12,u:'sekitar 2 miliar kilometer',bg:'#2c0c04',o:[.87,.04],t:'Bintang yang sedang membuang tubuhnya sendiri. Semburan gas dan debunya begitu besar sampai membentuk nebula yang menyelimutinya.',c:'Sekitar 1.420 kali Matahari. Cahaya butuh hampir 6 jam untuk mengelilinginya sekali.'},
+{k:'stephenson',n:'Stephenson 2-18',m:2.56e12,u:'sekitar 2,6 miliar kilometer',bg:'#240706',o:[.94,0],t:'Salah satu calon bintang terbesar yang diketahui. Angka populernya 2.150 kali Matahari, tetapi perkiraan terbaru sekitar 1.840 kali. Jaraknya belum pasti, jadi ukurannya pun belum pasti.',c:'Di posisi Matahari, permukaannya hampir mencapai orbit Saturnus.'},
+{k:'surya',n:'Orbit Neptunus',m:9e12,u:'9 miliar kilometer',bg:'#070b17',fi:[3,1.3],o:[.66,.12],t:'Delapan planet mengelilingi satu bintang. Pada skala ini semua planet terlalu kecil untuk terlihat, jadi titik-titik di sini sengaja dibesarkan.',c:'Cahaya butuh lebih dari 8 jam untuk menyeberanginya.'},
+{k:'m87',n:'M87*',m:3.84e13,v:2.1,u:'sekitar 38 miliar kilometer',bg:'#170b05',fi:[1.5,.8],o:[2,.1],t:'Lubang hitam pertama yang berhasil dipotret, diumumkan pada 2019. Jaringan teleskop di berbagai benua digabung menjadi seolah satu teleskop seukuran Bumi. Ia berada di galaksi M87, 55 juta tahun cahaya dari sini, dan menyemburkan gas sejauh ribuan tahun cahaya.',c:'Massanya 6,5 miliar kali Matahari. Seluruh orbit Neptunus muat di dalamnya.'},
+{k:'sedna',n:'Orbit Sedna',m:1.514e14,u:'sekitar 150 miliar kilometer',bg:'#080c1c',fi:[1.7,1.1],o:[1.05,.1],t:'Benda es kemerahan dengan lintasan sangat lonjong. Titik terjauhnya dari Matahari sekitar 12 kali lebih jauh daripada titik terdekatnya. Lingkaran biru kecil di dekat Matahari adalah orbit Neptunus.',c:'Satu putaran butuh sekitar 11.400 tahun. Terakhir kali Sedna sedekat sekarang, manusia baru mulai bertani.'},
+{k:'ton618',n:'TON 618',m:2.4e14,v:2.3,u:'sekitar 240 miliar kilometer',bg:'#06142b',fi:[1.3,.7],o:[2,.1],t:'Kuasar yang cahayanya menempuh 10,8 miliar tahun untuk sampai ke kita. Di pusatnya ada salah satu lubang hitam paling masif yang diketahui, sekitar 40 miliar kali massa Matahari.',c:'Perkiraan lain menyebut 66 miliar Matahari, yang berarti lebarnya mencapai 390 miliar kilometer.'},
+{k:'oort',n:'Awan Oort',m:3e16,u:'sekitar 3 tahun cahaya',bg:'#06101d',fo:[.15,.4],t:'Selubung triliunan benda es yang diduga mengelilingi tata surya dan menjadi asal komet berperiode panjang. Belum pernah diamati langsung, dan batas luarnya belum pasti.',c:'Satu tahun cahaya setara 9,46 triliun kilometer.'},
+{k:'orion',n:'Nebula Orion',m:2.3e17,u:'sekitar 24 tahun cahaya',bg:'#170812',fo:[.04,.3],o:[.6,.2],t:'Awan gas dan debu tempat bintang-bintang baru sedang lahir. Dengan langit gelap, ia bisa terlihat mata telanjang sebagai noda kabur di rasi Orion.',c:'Cahaya yang kita lihat malam ini berangkat sekitar 1.300 tahun lalu.'},
+{k:'tarantula',n:'Nebula Tarantula',m:9.46e18,u:'sekitar 1.000 tahun cahaya',bg:'#06181d',fo:[.05,.4],o:[.62,.15],t:'Salah satu wilayah pembentuk bintang paling ganas di Grup Lokal. Serat-serat gasnya menjulur seperti kaki laba-laba. Di pusatnya, gugus R136 berisi sebagian bintang paling masif yang pernah ditemukan.',c:'Kalau jaraknya sedekat Nebula Orion, cahayanya cukup terang untuk membuat bayangan di Bumi.'},
+{k:'lmc',n:'Awan Magellan Besar',m:3.05e20,u:'sekitar 32.000 tahun cahaya',bg:'#0a0d1e',fo:[.15,.7],o:[.21,-.1],t:'Galaksi satelit Bima Sakti dengan sekitar 20 miliar bintang, berjarak 163.000 tahun cahaya. Dari belahan Bumi selatan, ia tampak seperti sobekan awan yang samar di langit malam. Titik merah muda paling terang adalah Nebula Tarantula.',c:'Pada 1987, manusia menyaksikan sebuah bintang meledak di sini dengan mata telanjang.'},
+{k:'bima',n:'Bima Sakti',m:9.5e20,u:'sekitar 100.000 tahun cahaya',bg:'#05070f',fi:[2.9,1.3],o:[.72,.08],fo:[.12,.4],t:'Rumah bagi sekitar 100 sampai 400 miliar bintang. Matahari berada kira-kira di tengah antara pusat dan tepi piringannya.',c:'Satu putaran Matahari mengelilingi galaksi butuh sekitar 230 juta tahun.'},
+{k:'lokal',n:'Grup Lokal',m:9.5e22,u:'sekitar 10 juta tahun cahaya',bg:'#04060d',fo:[.05,.3],o:[.2,-.1],t:'Bima Sakti, Andromeda, Triangulum, dan puluhan galaksi kerdil yang terikat gravitasi. Andromeda sedang bergerak mendekat dan mungkin kelak menyatu dengan galaksi kita.',c:'Cahaya Andromeda yang tiba malam ini berangkat 2,5 juta tahun lalu.'},
+{k:'virgo',n:'Supergugus Virgo',m:1.04e24,u:'sekitar 110 juta tahun cahaya',bg:'#070813',fo:[.08,.6],o:[.42,.08],t:'Kumpulan sedikitnya 100 grup dan gugus galaksi. Di pusatnya ada Gugus Virgo dengan lebih dari seribu galaksi, sedangkan Grup Lokal kita, titik kuning di tepi, hanya anggota kecil di pinggiran.',c:'Dulu dianggap struktur mandiri. Sejak 2014, ia dipahami sebagai bagian dari Laniakea.'},
+{k:'laniakea',n:'Laniakea',m:4.9e24,u:'sekitar 520 juta tahun cahaya',bg:'#04070f',fi:[5.4,2],o:[.25,.12],t:'Supergugus berisi sekitar 100.000 galaksi yang aliran geraknya mengarah ke wilayah yang sama. Namanya berasal dari bahasa Hawaii: surga yang mahaluas.',c:'Bima Sakti hanya satu titik di pinggirannya.'},
+{k:'semesta',n:'Alam semesta teramati',m:8.8e26,u:'sekitar 93 miliar tahun cahaya',bg:'#020409',t:'Galaksi-galaksi tersusun dalam jaring raksasa. Usia alam semesta 13,8 miliar tahun, tetapi garis tengahnya jauh lebih besar karena ruang terus mengembang selama cahaya menempuh perjalanan.',c:'Ini batas pandangan kita, belum tentu batas alam semestanya.'}
+];
+/* bab: [nama, objek pertama] */
+const BAB=[['Dunia kuantum','planck'],['Atom dan molekul','atom'],['Kehidupan','virus'],['Dunia sehari-hari','semut'],['Bulan dan planet','bulan'],['Bintang dan lubang hitam','matahari'],['Di antara bintang','oort'],['Galaksi dan semesta','lmc']];
+{let b=-1;for(const s of STOPS){if(BAB[b+1]?.[1]===s.k)b++;s.b=b}}
+const kali=x=>{const n=Math.floor(Math.log10(x)+1e-9);return(n>5?`10<sup>${n}</sup>`:new Intl.NumberFormat('id-ID',{maximumSignificantDigits:2}).format(x))+'×'};
+const MAN=STOPS.find(s=>s.k==='manusia').m;
+document.getElementById('stops').innerHTML=STOPS.map((s,i)=>`<article id="s-${s.k}"><div class="kat">${BAB[s.b][0]}</div><div class="num">${s.u}</div><h2>${s.n.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}</h2><p>${s.t}</p><p class="cmp">${s.c}</p><dl><div><dt>${i?'Dari objek sebelumnya':'Ke objek berikutnya'}</dt><dd>${kali(i?s.m/STOPS[i-1].m:STOPS[1].m/s.m)} lebih besar</dd></div><div><dt>Dibanding manusia</dt><dd>${s.m===MAN?'Ini ukuranmu':kali(Math.max(s.m/MAN,MAN/s.m))+(s.m<MAN?' lebih kecil':' lebih besar')}</dd></div></dl></article>`).join('')
++`<article id="s-penutup"><div class="num">Penutup</div><h2 class="ar" lang="ar" dir="rtl">${'إِنَّا كُلَّ شَيْءٍ خَلَقْنَاهُ بِقَدَرٍ'.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}</h2><p class="mean">Sungguh, Kami menciptakan segala sesuatu menurut ukuran.</p><p class="src">QS Al-Qamar 54:49, terjemahan Kemenag</p><button id="again">Kembali ke Planck</button></article>`;
+</script>
+
+<script>
+/* GLOSARIUM: [istilah, definisi, perhentian terkait, pola pencarian di teks penjelasan (opsional)] */
+const GLOS={
+'Skala dan satuan':[
+['Orde besaran','Kelipatan sepuluh. Naik satu orde berarti sepuluh kali lebih besar, naik tiga orde berarti seribu kali.','gurun','orde besaran'],
+['Notasi ilmiah','Cara ringkas menulis angka yang sangat besar atau kecil. 10³ berarti 1.000, dan 10⁻³ berarti 0,001.','planck'],
+['Skala logaritmik','Skala yang tiap langkahnya dikali, bukan ditambah. Web ini memakainya supaya proton dan galaksi muat dalam satu perjalanan.','rambut','skala logaritmik'],
+['Panjang Planck','Sekitar 1,6 × 10⁻³⁵ meter, dihitung dari konstanta gravitasi, konstanta Planck, dan kecepatan cahaya. Di bawah skala ini, teori fisika yang ada tidak lagi bisa diandalkan.','planck'],
+['Femtometer','Sepersejuta miliar meter (10⁻¹⁵ m). Satuan yang pas untuk inti atom.','proton'],
+['Nanometer','Sepersemiliar meter (10⁻⁹ m). Dipakai untuk molekul dan virus.','dna'],
+['Mikrometer','Sepersejuta meter, atau seperseribu milimeter. Dipakai untuk sel dan bakteri.','bakteri'],
+['Satuan astronomi','Jarak rata-rata Bumi ke Matahari, sekitar 150 juta kilometer.','orbitbumi','satuan astronomi'],
+['Tahun cahaya','Jarak yang ditempuh cahaya dalam satu tahun, sekitar 9,46 triliun kilometer. Ini satuan jarak, bukan waktu.','oort','tahun cahaya'],
+['Massa','Banyaknya materi dalam suatu benda. Berbeda dari berat, massa tidak berubah walau bendanya dibawa ke Bulan.','sgra']],
+'Partikel dan gaya':[
+['Mekanika kuantum','Teori tentang perilaku benda yang sangat kecil. Di sana, posisi dan gerak partikel hanya bisa dinyatakan sebagai peluang.','planck','mekanika kuantum'],
+['Busa kuantum','Dugaan bahwa ruang pada skala Planck tidak mulus, melainkan terus bergejolak. Belum pernah teramati.','planck','bergejolak seperti busa'],
+['Quark','Partikel penyusun proton dan neutron. Ada enam jenis, dan dua yang membentuk materi sehari-hari bernama up dan down.','quark'],
+['Gluon','Partikel pembawa gaya yang mengikat quark satu sama lain.','proton','gluon'],
+['Proton','Partikel bermuatan positif di inti atom. Jumlahnya menentukan jenis unsurnya: enam proton berarti karbon.','proton'],
+['Neutron','Partikel tanpa muatan listrik di inti atom, sedikit lebih berat daripada proton.','inti','neutron'],
+['Elektron','Partikel ringan bermuatan negatif yang mengisi ruang di sekitar inti atom.','atom','elektron'],
+['Muatan listrik','Sifat yang membuat partikel saling tarik atau tolak. Muatan sejenis saling menolak, yang berlawanan saling menarik.','inti','muatannya'],
+['Gaya nuklir kuat','Gaya terkuat di alam, tetapi jangkauannya hanya seukuran inti atom. Ia menahan proton dan neutron tetap bersatu.','inti','gaya nuklir kuat'],
+['Awan peluang','Gambaran letak elektron di sekitar inti. Bagian yang padat adalah tempat elektron paling mungkin ditemukan.','atom','awan peluang'],
+['Atom','Bagian terkecil suatu unsur yang masih punya sifat unsur itu. Terdiri dari inti dan elektron.','atom'],
+['Pemercepat partikel','Mesin yang menabrakkan partikel pada kecepatan sangat tinggi untuk mengintip penyusunnya.','gurun','pemercepat partikel']],
+'Kehidupan':[
+['DNA','Molekul panjang berbentuk pilinan ganda yang menyimpan instruksi untuk membangun dan menjalankan makhluk hidup.','dna'],
+['A, T, G, dan C','Empat huruf kimia DNA: adenin, timin, guanin, dan sitosin. A selalu berpasangan dengan T, G dengan C.','dna','A, T, G, dan C'],
+['Sel','Satuan terkecil makhluk hidup. Bakteri hanya terdiri dari satu sel, manusia dari puluhan triliun.','darah'],
+['Inti sel','Bagian sel yang menyimpan sebagian besar DNA. Sel darah merah manusia yang matang tidak memilikinya.','darah','inti selnya'],
+['Protein','Molekul yang mengerjakan sebagian besar tugas di dalam tubuh, dari membangun jaringan sampai mempercepat reaksi kimia.','virus','protein'],
+['Virus','Materi genetik terbungkus protein yang hanya bisa memperbanyak diri di dalam sel makhluk lain.','virus'],
+['Bakteri','Makhluk hidup bersel satu tanpa inti sel. Banyak yang tidak berbahaya, bahkan membantu tubuh.','bakteri'],
+['Flagela','Ekor berbentuk cambuk yang berputar dan mendorong bakteri bergerak.','bakteri','flagela'],
+['Hemoglobin','Protein pengikat oksigen di sel darah merah. Kandungan besinya membuat darah berwarna merah.','darah','hemoglobin'],
+['Keratin','Protein kuat penyusun rambut, kuku, dan lapisan luar kulit.','rambut','keratin'],
+['Cahaya tampak','Cahaya yang bisa dilihat mata manusia, dengan panjang gelombang sekitar 400 sampai 700 nanometer.','virus','cahaya tampak']],
+'Bumi dan karya manusia':[
+['Lempeng tektonik','Bongkahan raksasa kerak Bumi yang bergerak beberapa sentimeter per tahun. Tumbukannya bisa membentuk gunung.','everest','lempeng India'],
+['Tekanan udara','Dorongan dari berat udara di atas kita. Makin tinggi tempatnya, makin tipis udaranya dan makin rendah tekanannya.','everest','tekanan udara'],
+['Pasang surut','Naik turunnya permukaan laut, terutama karena tarikan gravitasi Bulan.','bulan','pasang surut'],
+['Memuai','Bertambahnya ukuran benda saat dipanaskan, karena partikel penyusunnya bergerak makin lincah.','eiffel','memuai'],
+['Paku keling','Pasak logam yang ujungnya dipipihkan untuk menyatukan dua pelat secara permanen.','eiffel','paku keling'],
+['Lingga dan yoni','Sepasang lambang kuno di Nusantara dan India untuk kesuburan dan keseimbangan. Pada Monas, tugunya lingga dan cawannya yoni.','monas','lingga dan yoni']],
+'Tata surya':[
+['Tata surya','Matahari beserta semua benda yang terikat gravitasinya: planet, bulan, asteroid, dan komet.','surya','tata surya'],
+['Orbit','Lintasan suatu benda mengelilingi benda lain karena tarikan gravitasi.','orbitbumi'],
+['Hidrogen dan helium','Dua unsur paling ringan dan paling melimpah di alam semesta. Bintang bersinar dengan menggabungkan hidrogen menjadi helium.','matahari','hidrogen'],
+['Bintik Merah Besar','Badai raksasa di Jupiter yang sudah diamati selama lebih dari satu abad.','jupiter','bintik merah besar'],
+['Awan Oort','Selubung benda es yang diduga mengelilingi tata surya di jarak sangat jauh.','oort'],
+['Komet','Bongkahan es dan debu yang membentuk ekor bercahaya saat mendekati Matahari.','oort','komet']],
+'Bintang':[
+['Bintang','Bola gas panas yang bersinar karena reaksi fusi di intinya. Matahari adalah bintang terdekat dari kita.','matahari'],
+['Rasi','Pola bintang di langit yang diberi nama, seperti Orion. Bintang-bintangnya sering kali sebenarnya berjauhan.','antares','rasi'],
+['Raksasa merah','Bintang tua yang mengembang dan mendingin di permukaan setelah hidrogen di intinya habis.','arcturus','raksasa merah'],
+['Maharaksasa','Bintang bermassa besar yang sudah mengembang sampai puluhan atau ratusan kali Matahari. Umurnya pendek.','antares','maharaksasa'],
+['Katai putih','Sisa inti bintang seperti Matahari setelah lapisan luarnya lepas. Ukurannya kira-kira sebesar Bumi, tetapi sangat padat.','sirius','katai putih'],
+['Supernova','Ledakan dahsyat yang mengakhiri hidup bintang tertentu, misalnya bintang bermassa besar.','antares','supernova'],
+['Nebula','Awan gas dan debu di antara bintang. Sebagian menjadi tempat lahirnya bintang baru, sebagian lagi sisa bintang yang mati.','orion','nebula'],
+['Gugus bintang','Kumpulan bintang yang lahir dari awan gas yang sama dan terikat gravitasi.','tarantula','gugus R136|gugus Pleiades']],
+'Lubang hitam':[
+['Lubang hitam','Wilayah dengan gravitasi begitu kuat sampai cahaya pun tidak bisa keluar.','sgra','lubang hitam'],
+['Cakrawala peristiwa','Batas lubang hitam. Apa pun yang melewatinya tidak bisa kembali. Ukuran lubang hitam di web ini adalah garis tengah batas ini.','sgra','cakrawala peristiwanya'],
+['Kuasar','Inti galaksi yang sangat terang karena lubang hitam raksasa di pusatnya sedang menelan gas dalam jumlah besar.','ton618','kuasar']],
+'Galaksi dan alam semesta':[
+['Galaksi','Kumpulan bintang, gas, debu, dan materi gelap yang terikat gravitasi. Galaksi kita bernama Bima Sakti.','bima'],
+['Piringan galaksi','Bagian pipih galaksi spiral, tempat sebagian besar bintang muda dan lengan spiralnya berada.','bima','piringannya'],
+['Galaksi satelit','Galaksi kecil yang mengelilingi galaksi yang lebih besar.','lmc','galaksi satelit'],
+['Galaksi kerdil','Galaksi kecil yang isinya jauh lebih sedikit daripada Bima Sakti.','lokal','galaksi kerdil'],
+['Grup Lokal','Kelompok galaksi tempat Bima Sakti dan Andromeda berada.','lokal','grup lokal'],
+['Gugus galaksi','Ratusan sampai ribuan galaksi yang terikat gravitasi. Lebih besar daripada grup.','virgo','gugus galaksi|gugus virgo'],
+['Supergugus','Kumpulan besar grup dan gugus galaksi. Batasnya sering tidak tegas.','laniakea','supergugus'],
+['Jaring kosmik','Pola sebaran galaksi pada skala terbesar: benang-benang panjang yang mengelilingi ruang hampir kosong.','semesta','jaring raksasa'],
+['Pengembangan alam semesta','Bertambahnya jarak antargalaksi karena ruangnya sendiri meregang.','semesta','ruang terus mengembang'],
+['Alam semesta teramati','Bagian alam semesta yang cahayanya sudah sempat sampai ke kita. Di luar batas itu mungkin masih ada kelanjutannya.','semesta']]};
+const G_ALL=Object.values(GLOS).flat(),byKey=Object.fromEntries(STOPS.map((s,i)=>[s.k,i]));
+document.getElementById('glosList').innerHTML=Object.entries(GLOS).map(([c,l])=>`<section><h3>${c}</h3><dl>${l.map(g=>`<div data-g="${G_ALL.indexOf(g)}"><dt>${g[0]}</dt><dd>${g[1]}<br><button data-go="${byKey[g[2]]}">Lihat ${STOPS[byKey[g[2]]].n}</button></dd></div>`).join('')}</dl></section>`).join('')+'<p id="glosNone" hidden>Istilah itu belum ada di glosarium.</p>';
+/* tandai paling banyak tiga istilah per penjelasan */
+{const pats=G_ALL.map((g,i)=>g[3]&&[g[3],i]).filter(Boolean).sort((a,b)=>b[0].length-a[0].length),re=new RegExp('(?<![\\p{L}])(?:'+pats.map(p=>'('+p[0]+')').join('|')+')(?![\\p{L}])','giu');
+document.querySelectorAll('article').forEach(a=>{let n=0;const seen=new Set();a.querySelectorAll('p:not(.mean,.src)').forEach(p=>{p.innerHTML=p.textContent.replace(re,(m,...x)=>{const i=pats[x.findIndex(v=>typeof v==='string')][1];if(n>2||seen.has(i))return m;seen.add(i);n++;return`<a class="t" href="#glosarium" data-t="${i}">${m}</a>`})})})}
+</script>
+
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import {animate,stagger} from 'https://cdn.jsdelivr.net/npm/animejs@4.0.2/lib/anime.esm.min.js';
+
+const $=i=>document.getElementById(i), root=document.documentElement, N=STOPS.length;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const G=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.2832*R());
+
+/* ---------- noise ---------- */
+const hash=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
+function noise(x,y,z=0){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let a=x-i,b=y-j,c=z-k;a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+ const l=(p,q,t)=>p+(q-p)*t,h=(u,v,w)=>hash(i+u,j+v,k+w);
+ return l(l(l(h(0,0,0),h(1,0,0),a),l(h(0,1,0),h(1,1,0),a),b),l(l(h(0,0,1),h(1,0,1),a),l(h(0,1,1),h(1,1,1),a),b),c)}
+const fbm=(x,y,z,o=5)=>{let s=0,a=.5;for(;o--;){s+=a*noise(x,y,z);x*=2.03;y*=2.03;z*=2.03;a*=.5}return s};
+
+/* ---------- pembantu objek ---------- */
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.62,metalness:0,...o});
+const mesh=(g,m,p,s)=>{const o=new T.Mesh(g,m);if(p)o.position.set(...p);if(s)o.scale.set(...[].concat(s,s,s).slice(0,3));return o};
+const ball=(r,seg=40)=>new T.SphereGeometry(r,seg,seg*.7|0);
+const grp=(...a)=>{const g=new T.Group();a.length&&g.add(...a);return g};
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+const pixTex=(w,h,f)=>canvasTex(w,h,g=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const la=(.5-y/h)*Math.PI,lo=x/w*6.28318,c=Math.cos(la),v=f(c*Math.cos(lo),Math.sin(la),c*Math.sin(lo),x/w,y/h),i=(y*w+x)*4;d.data[i]=v[0];d.data[i+1]=v[1];d.data[i+2]=v[2];d.data[i+3]=255}g.putImageData(d,0,0)});
+const dot=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.35,'#fffc');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64)});
+function glow(c,s,o=1){const m=new T.SpriteMaterial({map:dot,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:o});const p=new T.Sprite(m);p.scale.setScalar(s);return p}
+/* f(i) -> [x,y,z, r,g,b] */
+function cloud(n,size,f,o={}){const p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const v=f(i);p.set(v.slice(0,3),i*3);c.set(v.slice(3,6),i*3)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+ const m=new T.PointsMaterial({size,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,...o});m.userData.size=size;return new T.Points(g,m)}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const line=(pts,c,o=1)=>new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));
+const V=(x,y,z=0)=>new T.Vector3(x,y,z);
+const tube=(pts,r,m,seg=60)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),seg,r,8),m);
+const clocks=[];
+/* permukaan bergolak: busa kuantum dan Matahari */
+function boil(a,b,amp,freq,sp,detail){const m=new T.ShaderMaterial({transparent:true,uniforms:{t:{value:0},op:{value:1},a:{value:new T.Color(a)},b:{value:new T.Color(b)},amp:{value:amp},f:{value:freq}},
+ vertexShader:`uniform float t,amp,f;varying float h;varying vec3 P;varying vec3 W;
+ float n(vec3 p){return sin(p.x+sin(p.y*1.3+t))*sin(p.y+sin(p.z*1.2-t*.8))*sin(p.z+sin(p.x*1.4+t*.6));}
+ void main(){vec3 d=normalize(position);h=n(d*f)*.6+n(d*f*2.1+3.)*.4;P=d;vec4 w=modelViewMatrix*vec4(d*.5*(1.+amp*h),1.);W=w.xyz;gl_Position=projectionMatrix*w;}`,
+ fragmentShader:`uniform vec3 a,b;uniform float op,t,f,amp;varying float h;varying vec3 P;varying vec3 W;
+ float n(vec3 p){return sin(p.x+sin(p.y*1.3+t))*sin(p.y+sin(p.z*1.2-t*.8))*sin(p.z+sin(p.x*1.4+t*.6));}
+ void main(){vec3 q=normalize(cross(dFdx(W),dFdy(W)));float l=.55+.45*dot(q,normalize(vec3(-.4,.7,.6)));float g=n(P*f*3.+h)*.5+n(P*f*7.)*.3;
+ l=mix(l,1.,step(amp,.05));vec3 c=mix(a,b,clamp(h*.9+.5+g*.5,0.,1.))*l;gl_FragColor=vec4(c,op);
+ #include <colorspace_fragment>
+ }`});
+ clocks.push(d=>m.uniforms.t.value+=d*sp);return mesh(new T.IcosahedronGeometry(.5,detail),m)}
+
+/* ---------- model: semua dibuat berukuran 1 satuan ---------- */
+const B={
+planck(){const g=grp(boil('#0a6a70','#ffd9a0',.3,6,.9,48));return g},
+gurun(){return grp()},
+quark(){return grp(mesh(ball(.16),M('#ff6b4a',{emissive:'#ff3b1f',emissiveIntensity:.6})),glow('#ff7a55',1.3,.7),cloud(700,.02,()=>{const r=.18+Math.abs(G())*.14,a=R()*6.28,b=Math.acos(2*R()-1);return[r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a),1,.55,.35]}))},
+proton(){const g=grp(),c=['#ff6b4a','#3fd0a4','#4da3ff'],p=[0,1,2].map(i=>V(Math.cos(i*2.094+.5)*.24,Math.sin(i*2.094+.5)*.24,0));
+ p.forEach((q,i)=>g.add(mesh(ball(.09),M(c[i],{emissive:c[i],emissiveIntensity:.35}),q.toArray())));
+ p.forEach((q,i)=>{const e=p[(i+1)%3],pts=[];for(let j=0;j<=90;j++){const t=j/90,w=Math.sin(t*Math.PI)*.03,v=q.clone().lerp(e,t);v.x+=Math.cos(j*.9)*w;v.y+=Math.sin(j*.9)*w;v.z+=Math.cos(j*.9)*w;pts.push(v)}g.add(tube(pts,.007,M('#ffe9b8',{emissive:'#ffcf70',emissiveIntensity:.7}),180))});
+ g.add(mesh(ball(.5,56),M('#8fd3ff',{transparent:true,opacity:.2,roughness:.15,depthWrite:false})));g.userData.spin=.5;return g},
+inti(){const g=grp(),a=M('#ff7657'),b=M('#d6e4ea'),n=12;const P=[[0,0,0]];for(let i=0;i<n-1;i++){const y=1-2*(i+.5)/(n-1),r=Math.sqrt(1-y*y),h=i*2.39996;P.push([r*Math.cos(h)*.31,y*.31,r*Math.sin(h)*.31])}
+ P.forEach((p,i)=>g.add(mesh(ball(.19),i%2?a:b,p)));g.userData.spin=.3;return g},
+atom(){const g=grp(cloud(9000,.016,i=>{const p=i%3;let x=G()*.13,y=G()*.13,z=G()*.13;if(p){const s=R()<.5?-1:1,d=.22+Math.abs(G())*.05;const ax=i%9;x*=.62;y*=.62;z*=.62;if(ax<3)x+=s*d;else if(ax<6)y+=s*d;else z+=s*d}return[x,y,z,...(p?[.3,.75,1]:[1,.85,.5])]},{opacity:.75}),glow('#ff8a5c',.09));g.userData.spin=.25;return g},
+dna(){const g=grp(),A=[],C=[],h=2.6,n=90,cs=['#ff6b4a','#ffd166','#3fd0a4','#7cc4ff'].map(c=>M(c));for(let i=0;i<=n;i++){const y=(i/n-.5)*h,a=y*3.7;A.push(V(Math.cos(a)*.46,y,Math.sin(a)*.46));C.push(V(Math.cos(a+2.4)*.46,y,Math.sin(a+2.4)*.46))}
+ g.add(tube(A,.055,M('#f3f7f2'),220),tube(C,.055,M('#b9dbe0'),220));
+ for(let i=3;i<n;i+=3){const p=A[i],q=C[i],mid=p.clone().lerp(q,.5),k=(R()*4|0);[[p,mid,k],[mid,q,k^1]].forEach(([a,b,c])=>{const m=mesh(new T.CylinderGeometry(.035,.035,a.distanceTo(b),10),cs[c],a.clone().lerp(b,.5).toArray());m.quaternion.setFromUnitVectors(V(0,1),b.clone().sub(a).normalize());g.add(m)})}
+ g.rotation.z=.35;g.userData.spin=.5;return grp(g)},
+virus(){const g=grp(mesh(ball(.36,56),M('#6fae9a',{roughness:.8}))),s=M('#e2482d'),n=46,st=new T.CylinderGeometry(.012,.018,.1,8),hd=new T.SphereGeometry(.038,14,10);for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),h=i*2.39996,d=V(r*Math.cos(h),y,r*Math.sin(h)),u=grp(mesh(st,s,[0,.4,0]),mesh(hd,s,[.018,.46,0]),mesh(hd,s,[-.018,.46,.012]));u.quaternion.setFromUnitVectors(V(0,1),d);g.add(u)}
+ for(let i=0;i<60;i++){const d=V(G(),G(),G()).normalize().multiplyScalar(.36);g.add(mesh(ball(.016,10),M('#f4c95d'),d.toArray()))}g.userData.spin=.25;return g},
+bakteri(){const g=grp(),b=mesh(new T.CapsuleGeometry(.17,.62,16,40),M('#4f9d69',{roughness:.45}));b.rotation.z=Math.PI/2;g.add(b);const f=M('#2f6d49');
+ for(let k=0;k<5;k++){const p=[];for(let i=0;i<=40;i++)p.push(V(-.42-i*.016,Math.sin(i*.5+k)*.035*(i/12+.3)+(k-2)*.05*(1+i*.02),Math.cos(i*.5+k)*.035+(k%2-.5)*.1));g.add(tube(p,.007,f,90))}
+ for(let i=0;i<130;i++){const a=R()*6.28,x=(R()-.5)*.62,d=V(x,Math.cos(a)*.17,Math.sin(a)*.17),l=mesh(new T.CylinderGeometry(.003,.003,.07,4),f,[x,Math.cos(a)*.2,Math.sin(a)*.2]);l.quaternion.setFromUnitVectors(V(0,1),V(0,Math.cos(a),Math.sin(a)));g.add(l)}
+ g.rotation.z=.4;g.userData.sway=1;return grp(g)},
+darah(){const p=[];for(let i=0;i<=40;i++){const x=i/40,r=x*.5,y=Math.sqrt(Math.max(0,1-x*x))*(.052+.2*x*x-.1*x**4);p.push(new T.Vector2(r,-y))}for(let i=40;i>=0;i--)p.push(new T.Vector2(p[i].x,-p[i].y));
+ const g=grp(mesh(new T.LatheGeometry(p,72),M('#c8202b',{roughness:.38,side:T.DoubleSide})));g.children[0].rotation.set(1.0,0,.35);g.userData.spin=.35;return grp(g)},
+rambut(){const t=canvasTex(512,1024,(c,w,h)=>{c.fillStyle='#4a2c1c';c.fillRect(0,0,w,h);for(let y=h+30;y>-40;y-=32)for(let x=-20;x<w;x+=64){const o=((y/32)&1)*32,g=c.createLinearGradient(0,y,0,y+46);g.addColorStop(0,'#8a5a3a');g.addColorStop(.18,'#5d3822');g.addColorStop(1,'#3b2114');c.fillStyle=g;c.beginPath();c.moveTo(x+o,y+46);c.lineTo(x+o,y+8+6*Math.sin(x));c.quadraticCurveTo(x+o+32,y-9,x+o+66,y+8+6*Math.sin(x+64));c.lineTo(x+o+66,y+46);c.fill()}});
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,2.5);const m=mesh(new T.CylinderGeometry(.5,.5,9,72,1,true),M('#ffffff',{map:t,roughness:.5}));const g=grp(m);g.rotation.z=-.3;m.userData.slow=.1;return grp(g)},
+semut(){const a=M('#7a2a16',{roughness:.35}),d=M('#451409',{roughness:.4}),g=grp(mesh(ball(.1),a,[-.33,.04,0],[1.15,1,.95]),mesh(ball(.09),a,[-.1,.03,0],[1.5,.85,.8]),mesh(ball(.035),d,[.06,.04,0]),mesh(ball(.15),d,[.26,.07,0],[1.45,1,1]));
+ for(const s of[-1,1]){[-.18,-.1,-.02].forEach((x,i)=>{const e=(i-1)*.17;g.add(tube([V(x,0,s*.05),V(x+e*.6,.12,s*.17),V(x+e,-.04,s*.27),V(x+e*1.25,-.17,s*.33)],.011,d,24))});g.add(tube([V(-.41,.08,s*.03),V(-.46,.2,s*.09),V(-.57,.14,s*.14)],.009,d,20),mesh(ball(.018,12),M('#111'),[-.38,.09,s*.075]),tube([V(-.43,0,s*.04),V(-.49,-.02,s*.045),V(-.5,-.02,s*.005)],.01,d,12))}
+ g.rotation.set(.45,.5,0);g.userData.sway=1;return grp(g)},
+/* sosok manusia: bentuk otot dan tulang dilebur jadi satu kulit halus, lalu diselimuti titik-titik cahaya sel */
+manusia(){const E=[],C=[],e=(x,y,z,a,b,c,k=.02)=>E.push([x,y,z,a,b,c,k]),c=(a,b,r,q,k=.016)=>C.push([...a,b[0]-a[0],b[1]-a[1],b[2]-a[2],r,q,k]);
+ /* kepala dan badan */
+ e(0,.434,.002,.047,.062,.056);e(0,.4,.02,.033,.034,.036,.022);c([0,.436,.05],[0,.418,.057],.004,.0058,.02);for(const x of[-1,1])e(x*.048,.424,0,.005,.014,.009,.006);
+ c([0,.395,-.008],[0,.325,-.014],.028,.031,.02);e(0,.25,-.004,.086,.085,.056,.03);e(0,.165,0,.072,.09,.047,.04);e(0,.078,-.003,.077,.06,.052,.04);
+ for(const x of[-1,1]){c([x*.012,.338,-.014],[x*.088,.306,-.01],.018,.028,.022);e(x*.04,.268,.026,.046,.034,.021,.034);e(x*.04,.045,-.026,.044,.045,.04,.022)}
+ /* lengan: [bahu, siku, pergelangan, telapak, ujung jari] */
+ for(const[a,b,w,h,t,u,v]of[[[.106,.294,-.008],[.139,.132,-.02],[.156,-.012,.012],[.162,-.05,.022],[.16,-.092,.03],[.15,-.03,.027],[.143,-.064,.04]],[[-.106,.294,-.008],[-.146,.135,-.014],[-.158,-.005,.03],[-.16,-.043,.044],[-.156,-.084,.055],[-.148,-.022,.046],[-.14,-.055,.062]]]){c(a,b,.034,.022,.034);e(a[0]*1.08,.225,-.004,.024,.045,.027,.02);c(b,w,.0235,.0145);c(w,h,.0145,.0165,.01);c(h,t,.0155,.0075,.01);c(u,v,.0085,.006,.008)}
+ /* tungkai: berat badan bertumpu di satu kaki */
+ for(const[a,k,t,q,u]of[[[.046,.035,0],[.05,-.21,.004],[.052,-.452,-.014],[.053,-.48,-.022],[.062,-.487,.062]],[[-.047,.035,0],[-.066,-.208,.026],[-.082,-.45,.0],[-.084,-.48,-.008],[-.108,-.487,.07]]]){c(a,k,.056,.033,.022);c(k,t,.032,.0185);e((k[0]*2+t[0])/3,-.285,(k[2]*2+t[2])/3-.014,.029,.068,.028,.02);c(q,u,.02,.0125,.014)}
+ const D=(x,y,z)=>{let d=1;const mn=(v,k)=>{const h=Math.max(k-Math.abs(d-v),0)/k;d=Math.min(d,v)-h*h*k*.25};
+  for(const p of E){const a=(x-p[0])/p[3],b=(y-p[1])/p[4],q=(z-p[2])/p[5],l=Math.sqrt(a*a+b*b+q*q);mn((l-1)*l/(Math.hypot(a/p[3],b/p[4],q/p[5])+1e-6),p[6])}
+  for(const p of C){const a=x-p[0],b=y-p[1],q=z-p[2],t=clamp((a*p[3]+b*p[4]+q*p[5])/(p[3]*p[3]+p[4]*p[4]+p[5]*p[5]));mn(Math.sqrt((a-p[3]*t)**2+(b-p[4]*t)**2+(q-p[5]*t)**2)-(p[6]+(p[7]-p[6])*t),p[8])}return d};
+ /* permukaan dari medan jarak (surface nets) */
+ const h=.0066,o=[-.205,-.515,-.1],nx=63,ny=156,nz=32,F=new Float32Array(nx*ny*nz),id=(a,b,q)=>a+nx*(b+ny*q);
+ for(let q=0;q<nz;q++)for(let b=0;b<ny;b++)for(let a=0;a<nx;a++)F[id(a,b,q)]=D(o[0]+a*h,o[1]+b*h,o[2]+q*h);
+ const P=[],Nn=[],I=[],vi=new Int32Array(F.length).fill(-1);
+ for(let q=0;q<nz-1;q++)for(let b=0;b<ny-1;b++)for(let a=0;a<nx-1;a++){let sx=0,sy=0,sz=0,n=0;for(let u=0;u<8;u++)for(let d=1;d<8;d<<=1){if(u&d)continue;const w=u|d,f0=F[id(a+(u&1),b+(u>>1&1),q+(u>>2))],f1=F[id(a+(w&1),b+(w>>1&1),q+(w>>2))];if(f0<0===f1<0)continue;const t=f0/(f0-f1);sx+=(u&1)+(d===1?t:0);sy+=(u>>1&1)+(d===2?t:0);sz+=(u>>2)+(d===4?t:0);n++}
+  if(!n)continue;const x=o[0]+(a+sx/n)*h,y=o[1]+(b+sy/n)*h,z=o[2]+(q+sz/n)*h,g=.002,N3=V(D(x+g,y,z)-D(x-g,y,z),D(x,y+g,z)-D(x,y-g,z),D(x,y,z+g)-D(x,y,z-g)).normalize();vi[id(a,b,q)]=P.length/3;P.push(x,y,z);Nn.push(N3.x,N3.y,N3.z)}
+ const S=[1,nx,nx*ny];for(let q=1;q<nz-1;q++)for(let b=1;b<ny-1;b++)for(let a=1;a<nx-1;a++){const k=id(a,b,q);for(let d=0;d<3;d++){const f0=F[k]<0,f1=F[k+S[d]]<0;if(f0===f1)continue;const u=S[(d+1)%3],v=S[(d+2)%3],A=vi[k-u-v],B1=vi[k-v],C1=vi[k],D1=vi[k-u];f0?I.push(A,B1,C1,A,C1,D1):I.push(A,C1,B1,A,D1,C1)}}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));geo.setIndex(I);
+ const m=new T.ShaderMaterial({transparent:true,uniforms:{t:{value:0},op:{value:1}},vertexShader:`varying vec3 n,v,q;void main(){q=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`uniform float t,op;varying vec3 n,v,q;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,v)),2.2),l=max(0.,dot(N,normalize(vec3(-.6,.65,.55)))),w=exp(-pow(length(q-vec3(.012,.262,.03))/.13,2.));float s=exp(-pow((q.y-mod(t*.22,1.6)+.8)/.035,2.));
+ vec3 c=mix(vec3(.004,.016,.034),vec3(.035,.115,.19),l)+vec3(.25,.62,.95)*f*.75+vec3(1.,.3,.1)*w*.2+vec3(.12,.4,.6)*s*.35;gl_FragColor=vec4(c,op);
+ #include <colorspace_fragment>
+ }`});
+ const nV=P.length/3,pts=cloud(5200,.0075,()=>{const k=(R()*nV|0)*3,u=.004+R()**7*.035,x=P[k],y=P[k+1],z=P[k+2],w=Math.exp(-((x*x+(y-.262)**2+z*z)/.02)),b=.25+.75*R()**2;const J=()=>(R()-.5)*.009;return[x+Nn[k]*u+J(),y+Nn[k+1]*u+J(),z+Nn[k+2]*u+J(),...mix([.45,.8,1],[1,.62,.32],clamp(w*1.3)).map(v=>v*b)]},{opacity:1});
+ const heart=glow('#ff7a3a',.13,.5);heart.material.depthTest=false;heart.position.set(.012,.262,.02);let ht=0;clocks.push(d=>{m.uniforms.t.value+=d;ht+=d;const b=ht*1.1%1;heart.scale.setScalar(.1+.035*(Math.exp(-(((b-.12)/.06)**2))+.6*Math.exp(-(((b-.34)/.07)**2))))});
+ pts.renderOrder=1;pts.material.userData.near=1;heart.renderOrder=2;const g=grp(mesh(geo,m),pts,heart);g.userData.sway=1;return g},
+/* paus biru: badan dan sirip berupa irisan yang disambung, ekornya mengayun lewat shader */
+paus(){const pos=[],col=[],idx=[],cr=(a,x)=>{const n=a.length-1,q=clamp(x)*n,i=Math.min(n-1,Math.floor(q)),t=q-i,p=k=>a[clamp(k,0,n)],[A,B1,C,D]=[p(i-1),p(i),p(i+1),p(i+2)];return B1+.5*t*(C-A+t*(2*A-5*B1+4*C-D+t*(3*(B1-C)+D-A)))};
+ /* f(s, sudut) -> [x,y,z, r,g,b] */
+ const loft=(n,m,f)=>{const b=pos.length/3;for(let i=0;i<=n;i++)for(let j=0;j<m;j++){const v=f(i/n,j/m*Math.PI*2);pos.push(v[0],v[1],v[2]);col.push(v[3],v[4],v[5])}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=b+i*m+j,c=b+i*m+(j+1)%m;idx.push(a,c,a+m,c,c+m,a+m)}};
+ const back=[.075,.17,.26],pale=[.3,.43,.5],skin=(x,y,z,k)=>{const n=fbm(x*26+3,y*30+5,z*30+2,4),sp=ss(.5,.64,fbm(x*60,y*60+9,z*60,3));return mix(mix(back,pale,k),[.24,.38,.47],clamp((n-.42)*1.6)*.55+sp*.3)};
+ const hb=[.004,.03,.044,.055,.062,.066,.066,.062,.055,.046,.036,.027,.0185,.0125,.009,.006],wb=[.01,.043,.055,.061,.064,.065,.063,.058,.05,.04,.03,.021,.0135,.0085,.006,.004],yb=[-.004,-.004,-.005,-.007,-.009,-.011,-.011,-.009,-.006,-.003,0,.003,.005,.007,.008,.008];
+ loft(200,150,(q,a)=>{const u=q**1.15,x=-.5+u*.965,h=cr(hb,u),w=cr(wb,u),y0=cr(yb,u),ca=Math.cos(a),sa=Math.sin(a);let y=sa*h,z=Math.sign(ca)*Math.abs(ca)**.9*w;
+  const low=ss(.12,-.2,sa),mask=low*ss(.0,.05,u)*(1-ss(.5,.62,u-.06*sa)),gr=Math.abs(Math.sin(a*30)),dent=(1-gr)**2*mask;y-=sa*dent*.0045;z-=ca*dent*.0045;
+  if(sa>.3)y+=.005*Math.exp(-(((u-.17)/.03)**2))*Math.exp(-((z/.012)**2))+.004*Math.exp(-((z/.006)**2))*(1-ss(.1,.17,u))*ss(.02,.06,u);
+  let c=skin(x,y,z,low*.75*(1-ss(.55,.9,u)*.5));c=c.map(v=>v*(1-.75*dent));
+  /* garis mulut melengkung turun di dekat mata */
+  const jaw=.1-.55*ss(.13,.215,u),d=Math.abs(sa-jaw);if(u<.222&&u>.01)c=c.map(v=>v*(1-.8*(1-ss(.02,.07,d))));return[x,y+y0,z,...c]});
+ for(const k of[-1,1]){
+  /* sirip dada */
+  loft(30,22,(q,a)=>{const l=q*.135,ch=(.0215*(1-q**2.6)+.0015)*(.82+.35*Math.sin(q*2.6)),th=.0075*(1-q)+.0012,x=-.215+l*.62+q*q*.02+Math.cos(a)*ch,y=-.04-l*.42+Math.sin(a)*th,z=k*(.045+l*.72);return[x,y,z,...skin(x,y,z,Math.sin(a)<0?.8:.1+.3*q)]});
+  /* ekor mendatar */
+  loft(34,22,(q,a)=>{const z=k*q*.118,ch=.03*(1-q)**.62*(1+.25*Math.sin(q*3.1))+.0012,th=.0062*(1-q)**.8+.0007,x=.452+.052*q**1.25+Math.cos(a)*ch,y=.008+.006*q*q+Math.sin(a)*th;return[x,y,z,...skin(x,y,z,.12)]});
+  g_eye(k)}
+ function g_eye(k){loft(10,14,(q,a)=>{const e=q*Math.PI,R0=.0036;return[-.289+Math.cos(e)*R0,-.0235+Math.sin(e)*Math.sin(a)*R0,k*.0585+Math.sin(e)*Math.cos(a)*R0*.8,.006,.01,.015]})}
+ /* sirip punggung kecil di belakang */
+ loft(16,18,(q,a)=>{const ch=.021*(1-q)**.8+.001,x=.215+q*.03+Math.cos(a)*ch,y=.026+q*.021,z=Math.sin(a)*(.0045*(1-q)+.0006);return[x,y,z,...skin(x,y,z,0)]});
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const m=M('#fff',{vertexColors:true,side:T.DoubleSide,roughness:.42}),uT={value:0};m.onBeforeCompile=h=>{h.uniforms.uT=uT;
+  h.vertexShader='uniform float uT;varying vec3 vW;varying float vUp;\n'+h.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vW=position;vUp=normal.y;float tl=max(0.,position.x+.18),wv=uT*1.5;transformed.y+=sin(wv-position.x*4.5)*.11*tl*tl+sin(wv+.6)*.05*max(0.,abs(position.z)-.05)*step(position.x,0.);`);
+  h.fragmentShader='uniform float uT;varying vec3 vW;varying float vUp;\n'+h.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  /* pantulan cahaya permukaan laut yang menari di punggung */
+  vec2 k=vW.xz*34.;float t=uT*.9,a=sin(k.x+t+sin(k.y*1.3-t))+sin(k.y*1.2-t*.7+sin(k.x*.9+t*.5));totalEmissiveRadiance+=vec3(.12,.34,.42)*pow(max(0.,1.-abs(a)*.9),4.)*smoothstep(.1,.9,abs(vUp))*step(-.03,vW.y);`)};
+ clocks.push(d=>uT.value+=d);const g=grp(mesh(geo,m)),o=grp(g);
+ /* butiran laut */
+ o.add(cloud(260,.007,()=>[(R()-.5)*1.5,(R()-.5)*.9,(R()-.5)*.8,.3,.5,.6],{opacity:.5}));
+ g.rotation.set(.12,.45,.05);g.userData.swim=1;return o},
+monas(){const w=M('#f4f1e8'),e=M('#e9b949',{metalness:.55,roughness:.3}),g=grp();const c=new T.LatheGeometry([[.0,-.5],[.2,-.5],[.2,-.485],[.075,-.47],[.06,-.42],[.085,-.385],[.17,-.355],[.175,-.345],[.0,-.345]].map(q=>new T.Vector2(...q)),4);const cup=mesh(c,w);cup.rotation.y=Math.PI/4;g.add(cup);
+ const s=mesh(new T.CylinderGeometry(.018,.045,.69,4),w,[0,0,0]);s.rotation.y=Math.PI/4;g.add(s);const top=mesh(new T.CylinderGeometry(.05,.025,.035,4),w,[0,.36,0]);top.rotation.y=Math.PI/4;g.add(top,mesh(new T.LatheGeometry([[0,0],[.028,.012],[.04,.04],[.03,.075],[.014,.1],[0,.122]].map(q=>new T.Vector2(...q)),20),e,[0,.378,0]));
+ g.add(mesh(new T.CylinderGeometry(.62,.62,.012,56),M('#d9cbb0'),[0,-.507,0]),mesh(new T.CylinderGeometry(.85,.85,.01,56),M('#4e9a5b'),[0,-.514,0]));
+ for(let i=0;i<70;i++){const a=R()*6.28,r=.66+R()*.17;g.add(mesh(ball(.018+R()*.014,10),M(i%2?'#2f7a48':'#3f8f55'),[Math.cos(a)*r,-.495,Math.sin(a)*r]))}g.rotation.x=.14;g.userData.spin=.18;return grp(g)},
+everest(){const n=150,geo=new T.PlaneGeometry(3,3,n,n);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),rd=1-Math.abs(2*fbm(x*1.7+5,z*1.7+9,0,5)-1),pk=Math.max(0,1-r*1.05),q=Math.max(0,1-Math.hypot(x+.62,z+.25)*1.5)*.68;let h=Math.max(pk**1.15,q)+(rd-.72)*.5*ss(.0,.35,r)+.0;h*=ss(1.5,1.0,r);p.setY(i,h-.5);const sn=ss(.46,.62,h+(noise(x*9,z*9)-.5)*.3),k=.75+.4*noise(x*22,z*22);c.push(...mix([.27*k,.31*k,.36*k],[.96,.98,1],sn))}
+ geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(c,3));const g=grp(mesh(geo,M('#fff',{vertexColors:true,flatShading:true,roughness:.9})));g.rotation.x=.16;g.children[0].userData.slow=.1;return grp(g)},
+bulan(){const cr=[...Array(150)].map(()=>{const d=V(G(),G(),G()).normalize();return[d.x,d.y,d.z,.02+R()**4*.2]});const t=pixTex(512,256,(x,y,z)=>{const m=ss(.5,.62,fbm(x*1.6+3,y*1.6,z*1.6+1,4));let v=205-m*88+(fbm(x*9,y*9,z*9,3)-.45)*50;for(const c of cr){const d=Math.hypot(x-c[0],y-c[1],z-c[2])/c[3];if(d<1.25)v+=d<.8?-26:d<1.05?30:8}return[v,v*.985,v*.95]});const g=grp(mesh(ball(.5,72),M('#fff',{map:t,bumpMap:t,bumpScale:1.2,roughness:1})));g.userData.spin=.1;return g},
+bumi(){const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;x.fillStyle='#1667a8';x.fillRect(0,0,2048,1024);
+ fetch('land.json').then(r=>r.json()).then(L=>{const X=v=>(v+180)/360*2048,Y=v=>(90-v)/180*1024;/* garis yang melewati bujur 180 disambung, lalu digambar tiga kali agar tepinya menyatu */const path=()=>{x.beginPath();for(const r of L)for(const s of[-360,0,360]){let u=0,q=r[0];for(let i=0;i<r.length;i+=2){const d=r[i]-q;if(Math.abs(d)>180)u-=Math.sign(d)*360;q=r[i];x[i?'lineTo':'moveTo'](X(q+u+s),Y(r[i+1]))}x.closePath()}};path();x.strokeStyle='#2f8fc4';x.lineWidth=14;x.lineJoin='round';x.stroke();const g=x.createLinearGradient(0,0,0,1024);[[0,'#fff'],[.1,'#eef4f2'],[.2,'#7d9a6c'],[.3,'#5f9150'],[.37,'#c6a868'],[.43,'#b39a55'],[.5,'#2f7d43'],[.58,'#4a8a48'],[.66,'#b08a55'],[.75,'#6d9455'],[.83,'#eef4f2'],[1,'#fff']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;path();x.fill();x.fillStyle='#fff';x.fillRect(0,990,2048,34);t.needsUpdate=true}).catch(()=>{});
+ const cl=new T.MeshStandardMaterial({color:'#fff',transparent:true,depthWrite:false,alphaMap:pixTex(512,256,(x,y,z)=>{const v=255*ss(.53,.72,fbm(x*2.6+fbm(x*3,y*3,z*3,3)*1.6,y*4.4,z*2.6,5));return[v,v,v]}),opacity:.85});
+ const e=mesh(ball(.5,80),M('#fff',{map:t,roughness:.6})),k=mesh(ball(.506,64),cl);e.rotation.y=k.rotation.y=-3.4;k.userData.slow=.05;const g=grp(e,k,glow('#4aa8ff',1.36,.32),air('#6cc0ff',.514,1.5));g.rotation.z=-.3;g.userData.spin=.12;return grp(g)},
+/* tekstur dari foto Hubble 27 Juni 2019 (NASA, ESA, A. Simon, M.H. Wong) yang dibentangkan ke peta 360 derajat; sisi yang tidak terpotret diisi dari pita yang sama */
+jupiter(){const m=M('#c9b295',{roughness:.95});new T.TextureLoader().load('jupiter.jpg',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();m.map=t;m.color.set('#fff');m.needsUpdate=true});
+ const p=mesh(ball(.5,96),m);p.rotation.y=-1.75;const a=air('#9fc0ff',.5025,.55),b=grp(p,a);b.scale.y=.935;b.userData.spin=.1;const g=grp(b);g.rotation.set(.05,0,.5);return grp(g)},
+bola(){const t=pixTex(1024,512,(x,y,z)=>{const a=Math.abs(x),l=Math.min(Math.abs(y),a,Math.abs(a-.5-.3*y*y)),k=ss(.012,.02,l),n=.9+.16*(Math.sin(x*150)*Math.sin(y*150)*Math.sin(z*150)>.12);return mix([32,20,16],[212*n,98*n,38*n],k)});const g=grp(mesh(ball(.5,72),M('#fff',{map:t,bumpMap:t,bumpScale:1,roughness:.75})));g.rotation.set(.35,0,.4);g.children[0].rotation.y=.7;g.children[0].userData.slow=.3;return grp(g)},
+eiffel(){const S=[],a=(p,q,r)=>S.push([V(...p),V(...q),r]),w=h=>.19*Math.exp(-h*4.1)+.0045,t=h=>h<.36?.07-.115*h:0,Y=h=>h-.5,Hs=[];for(let h=0;h<.93;h+=.012+.028*(1-h))Hs.push(h);
+ const ring=(h,sx,sz)=>{const o=w(h),i=t(h)?Math.max(.004,o-t(h)):-o;return t(h)?[[sx*o,Y(h),sz*o],[sx*i,Y(h),sz*o],[sx*i,Y(h),sz*i],[sx*o,Y(h),sz*i]]:[[o,Y(h),o],[-o,Y(h),o],[-o,Y(h),-o],[o,Y(h),-o]]};
+ for(let i=0;i<Hs.length-1;i++){const h=Hs[i],k=Hs[i+1],legs=t(h)&&t(k)?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,1]];for(const[x,z]of legs){const p=ring(h,x,z),q=t(k)||!t(h)?ring(k,x,z):p;for(let j=0;j<4;j++){const n=(j+1)%4;a(p[j],q[j],.0042*(1-h*.6));a(p[j],q[n],.0018);a(p[n],q[j],.0018);a(p[j],p[n],.0018)}}}
+ for(const[x,z,rot]of[[0,1,0],[0,-1,0],[1,0,1],[-1,0,1]]){let l=null;for(let j=0;j<=18;j++){const b=j/18*Math.PI,u=-Math.cos(b)*.118,y=Math.sin(b)*.115+.02,o=w(y)*.99,p=rot?[x*o,Y(y),u]:[u,Y(y),z*o];if(l)a(l,p,.004);l=p}}
+ a([0,.43,0],[0,.5,0],.003);const im=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,5),M('#7a4a2c',{roughness:.7}),S.length),D=new T.Object3D();S.forEach(([p,q,r],i)=>{D.position.copy(p).lerp(q,.5);D.quaternion.setFromUnitVectors(V(0,1),q.clone().sub(p).normalize());D.scale.set(r,p.distanceTo(q),r);D.updateMatrix();im.setMatrixAt(i,D.matrix)});im.frustumCulled=false;
+ const b=M('#8d5836'),g=grp(im);[[.175,.012,1.12],[.35,.01,1.2],[.85,.02,1.9]].forEach(([h,d,k])=>g.add(mesh(new T.BoxGeometry(w(h)*2*k,d,w(h)*2*k),b,[0,Y(h),0])));for(const x of[-1,1])for(const z of[-1,1])g.add(mesh(new T.BoxGeometry(.085,.014,.085),M('#c9b79c'),[x*.155,-.503,z*.155]));
+ g.add(mesh(new T.CylinderGeometry(.46,.46,.01,64),M('#7fa35a'),[0,-.514,0]),mesh(new T.BoxGeometry(.13,.004,.86),M('#e6d6b8'),[0,-.507,0]));g.rotation.x=.12;g.userData.spin=.18;return grp(g)},
+sirius(){return star('#7fb0ff','#ffffff',.004,16,'#6ea4ff',.8)},
+vega(){const g=star('#9cc4ff','#ffffff',.004,12,'#a9c6ff',.75);g.scale.y=.887;const h=grp(g);h.rotation.z=-.28;g.userData.spin=1.1;return grp(h)},
+pollux(){return star('#e58a2c','#ffe2ad',.006,9,'#ffab4d',.55)},
+aldebaran(){return star('#d2501a','#ffb871',.012,7,'#ff7434',.55)},
+rigel(){return star('#3c78f0','#e4f0ff',.008,7,'#4a86ff',.85)},
+orbitbumi(){const g=grp(),D=[[.387,'#c9b8a5',.012,1],[.723,'#f0cf8e',.02,2.6],[1,'#6cbcff',.024,4.3]];for(const[q,c,b,an]of D){const R0=q*.5,p=[];for(let j=0;j<=180;j++)p.push(V(Math.cos(j/90*Math.PI)*R0,0,Math.sin(j/90*Math.PI)*R0));const o=grp(line(p,c,.75),mesh(ball(b,28),M(c,{emissive:c,emissiveIntensity:.25}),[Math.cos(an)*R0,0,Math.sin(an)*R0]));o.userData.slow=.12/q;g.add(o)}
+ g.add(glow('#ffd27a',.3),glow('#fff3d0',.08));g.rotation.set(.9,0,-.16);return grp(g)},
+m87(){const g=lens({out:8.2,pow:1.05,hot:.05,sp:.8}),q=g.children[0];q.rotation.set(.52,0,-.3);
+ /* semburan gas di sepanjang poros putar */
+ const ray=(n,size,gain,wide)=>cloud(n,size,i=>{const k=i%5?1:-1,h=.5+R()**1.3*(k>0?2.3:1.2),w=(.02+(h-.4)*.045)*wide,a=h*7+(i%2)*3.14,c=mix([.8,.9,1],[.22,.42,.95],clamp((h-.5)/1.3)),b=gain*(k>0?1:.35)*ss(.5,.95,h)*(1-ss(1.2,2.8,h))*(.4+.6*R());return[(Math.cos(a)*.6+G()*.6)*w,h*k,(Math.sin(a)*.6+G()*.6)*w,...c.map(v=>v*b)]});
+ const jet=grp(ray(2600,.022,.5,1),ray(900,.13,.075,.9));jet.children.forEach(o=>o.renderOrder=1);q.add(jet);return g},
+sedna(){const e=.85,b=Math.sqrt(1-e*e)*.5,p=[],n=[],at=t=>V(Math.cos(t)*.5,0,Math.sin(t)*b);for(let j=0;j<=240;j++)p.push(at(j/120*Math.PI));for(let j=0;j<=80;j++)n.push(V(.425+Math.cos(j/40*Math.PI)*.0297,0,Math.sin(j/40*Math.PI)*.0297));
+ const g=grp(line(p,'#ff9a70',.9),line(n,'#7ea2ff',1),glow('#ffe2a6',.05),mesh(ball(.013,24),M('#d9603c',{emissive:'#d9603c',emissiveIntensity:.5}),at(-.3).toArray()));g.children[2].position.x=.425;g.rotation.set(.95,0,.16);g.userData.sway=1;return grp(g)},
+arcturus(){return star('#e8681c','#ffd08a',.008,8,'#ff8a3a',.6)},
+antares(){return star('#a81408','#ff8a4a',.022,5,'#ff3a1c',.55)},
+betelgeuse(){return star('#b8260a','#ffa35a',.05,3.6,'#ff5a24',.55)},
+uyscuti(){return star('#8f0f12','#ff7050',.03,4.4,'#ff2f2a',.5)},
+vycma(){const g=star('#a62a08','#ffb060',.04,4,'#ff5a1c',.5);g.add(cloud(2200,.05,()=>{const d=V(G(),G(),G()).normalize(),r=.53+Math.abs(G())*.14+.12*Math.max(0,fbm(d.x*3+4,d.y*3,d.z*3,3)*2-.8);return[d.x*r,d.y*r,d.z*r,.13,.05,.02]}));return g},
+stephenson(){return star('#7d0a0c','#ff5f3a',.028,5.5,'#ff2418',.5)},
+sgra(){return lens({out:8.6,pow:1,hot:.0,sp:1})},
+ton618(){return lens({out:10,pow:1.3,hot:.25,sp:1.5})},
+matahari(){return grp(boil('#e23b06','#ffd75e',.008,13,.35,40),glow('#ff7a1a',1.9,.75),glow('#ffb347',1.35,.5))},
+surya(){const g=grp(),a=[.0129,.0241,.0333,.0507,.173,.317,.637,1],c=['#c9b8a5','#f0cf8e','#5fb2ff','#ff7a4d','#e4b184','#f1d99b','#9be7e6','#5b83ff'];a.forEach((r,i)=>{r*=.5;const p=[];for(let j=0;j<=160;j++)p.push(V(Math.cos(j/160*6.2832)*r,0,Math.sin(j/160*6.2832)*r));const o=grp(line(p,c[i],.8)),an=i*2.1+.6;o.add(mesh(ball(i<4?.0035:.013,16),new T.MeshBasicMaterial({color:c[i]}),[Math.cos(an)*r,0,Math.sin(an)*r]));o.userData.slow=.22/(1+i*.6);g.add(o)});
+ g.add(glow('#ffd27a',.12));g.rotation.set(.95,0,.18);return grp(g)},
+oort(){const g=grp(cloud(6500,.009,i=>{const d=V(G(),G(),G()).normalize(),r=i%4?.3+.2*R()**.6:.06+R()*.25;return[d.x*r,d.y*r*(i%4?1:.25),d.z*r,.55,.8,.95]},{opacity:.8}),glow('#ffe2a6',.07));g.userData.spin=.1;return g},
+orion(){const g=grp(cloud(8500,.05,()=>{let a=R()*6.28,r=Math.abs(G())*.22,x=Math.cos(a)*r*1.25,y=Math.sin(a)*r,z=G()*.09;const f=fbm(x*7+4,y*7+1,z*4,4);x+=(f-.5)*.35;y+=(fbm(x*6,y*6+8,1,4)-.5)*.35;const c=mix([1,.75,.8],r>.16?[.75,.12,.32]:[.95,.3,.42],clamp(r*6)),k=mix(c,[.15,.5,.6],f>.52?.55:0);return[x,y,z,...k.map(v=>v*.085)]}),cloud(170,.014,()=>[G()*.24,G()*.2,G()*.12,.9,.92,1]),cloud(4,.06,i=>[(i%2)*.03-.01,(i>>1)*.03,.05,1,1,1]));g.userData.sway=1;return g},
+tarantula(){const P=[],teal=[.25,.85,.85],rust=[1,.45,.2],pale=[1,.88,.75];for(let k=0;k<15;k++){const a0=k*.4189+G()*.1,L=.3+R()*.22,cv=(k%2?1:-1)*(.5+R()*1.1),el=(R()-.5)*.8,n=620;for(let j=0;j<n;j++){const t=.12+.88*R(),q=t*L,a=a0+cv*t*t+Math.sin(t*9+k)*.09,w=.004+.007*t*(1+Math.sin(t*14+k)),c=mix(mix(pale,teal,clamp(t*3)),rust,ss(.35,.85,t)),b=.36*(1-.35*t);P.push([Math.cos(a)*q+G()*w,Math.sin(a)*q*.86+G()*w,Math.sin(el)*q*.7+G()*w,...c.map(v=>v*b)])}}
+ for(let k=0;k<9;k++){const a=R()*6.28,q=.1+R()*.22,x=Math.cos(a)*q,y=Math.sin(a)*q*.86,h=.04+R()*.06;for(let j=0;j<170;j++){const u=R()*6.28,e=h*(1+G()*.06);P.push([x+Math.cos(u)*e,y+Math.sin(u)*e,G()*.03,.26,.15,.09])}}
+ const g=grp(cloud(P.length,.017,i=>P[i]),cloud(1500,.085,()=>[G()*.17,G()*.14,G()*.08,.004,.016,.019]),cloud(260,.011,()=>{const w=R()<.5?.018:.16;return[G()*w,G()*w,G()*w*.6,.75,.88,1]}),glow('#bfe6ff',.16,.8));g.userData.sway=1;return g},
+lmc(){const c=cloud(11000,.011,i=>{const k=i%10;let x,y;if(k<4){const t=G()*.12;x=t+G()*.012;y=t*.32+G()*.03}else if(k<6){const t=R(),a=.4+t*3.3,q=.2+t*.2;x=Math.cos(a)*q+G()*.035;y=Math.sin(a)*q*.85+G()*.035}else{const a=R()*6.28,q=Math.abs(G())*.2;x=Math.cos(a)*q+.02;y=Math.sin(a)*q*.85}const f=fbm(x*9+3,y*9+7,2,3);if(k>3&&f<.42){x*=.8;y*=.8}const b=k<4?.6:.42;return[x,y,G()*.012,...mix([.55,.7,1],[1,.86,.68],k<4?.8:R()*.4).map(v=>v*b)]});
+ const H=[...Array(34)].map(()=>{const a=R()*6.28,q=.08+R()*.3;return[Math.cos(a)*q,Math.sin(a)*q*.85,0,.9,.25,.42]}),h=cloud(H.length*9,.018,i=>{const v=H[i/9|0];return[v[0]+G()*.008,v[1]+G()*.008,0,v[3]*.5,v[4]*.5,v[5]*.5]});
+ const tr=glow('#ff7da0',.085),t2=glow('#ffffff',.03);tr.position.set(-.21,.1,.01);t2.position.set(-.21,.1,.012);const g=grp(c,h,tr,t2);g.rotation.set(-.35,0,0);g.userData.sway=1;return grp(g)},
+bima(){const gal=galaxy(17000,.0085,1);const y=grp(gal);y.rotation.set(.95,0,.2);y.children[0].userData.slow=.09;return grp(y)},
+lokal(){const g=grp(),a=galaxy(900,.05,.5),b=galaxy(1300,.045,.5),c=galaxy(300,.06,.5);a.scale.setScalar(.1);b.scale.setScalar(.15);c.scale.setScalar(.06);a.position.set(-.2,.1,0);b.position.set(.06,-.1,.05);c.position.set(.13,-.2,-.06);a.rotation.set(.9,0,.3);b.rotation.set(1.1,0,-.7);c.rotation.set(.5,0,.4);[a,b,c].forEach(o=>{const m=o.children[0].material;m.userData.size*=o.scale.x});
+ g.add(a,b,c,cloud(70,.017,i=>{const o=i%3?[(-.2),.1,0]:[.06,-.1,.05],s=i%5?.09:.24;return[o[0]+G()*s,o[1]+G()*s,o[2]+G()*s,.75,.82,1]}));g.userData.sway=1;return g},
+virgo(){const C=[[0,0,0,.05,420]];for(let i=0;i<34;i++){const a=R()*6.28,q=.1+.38*R()**.8;C.push([Math.cos(a)*q,G()*.05,Math.sin(a)*q,.009+R()*.014,12+(R()*40|0)])}
+ const P=[];C.forEach(([x,y,z,w,n],i)=>{for(let j=0;j<n;j++)P.push([x+G()*w,y+G()*w,z+G()*w,...(i?mix([.6,.75,1],[1,.85,.7],R()):[1,.86,.62])]);if(i)for(let j=0;j<22;j++){const t=R(),b=Math.sin(t*3.14)*.03;P.push([x*t+G()*.009,y*t+b+G()*.009,z*t+G()*.009,.4,.5,.85])}});
+ const g=grp(cloud(P.length,.017,i=>P[i]),glow('#ffcf8a',.3,.55));g.rotation.set(.75,0,.12);const us=glow('#ffd166',.06),h=grp(g,us,mesh(ball(.009,14),new T.MeshBasicMaterial({color:'#ffd166'}),[-.42,-.08,0]));us.position.set(-.42,-.08,0);g.userData.slow=.05;return h},
+laniakea(){const g=grp(),at=V(.1,.02,0),P=[];for(let k=0;k<150;k++){const d=V(G(),G()*.62,G()*.6).normalize().multiplyScalar(.3+R()*.22),c1=d.clone().multiplyScalar(.55).add(V(G()*.07,G()*.07,G()*.07)),cv=new T.CatmullRomCurve3([d,c1,at.clone().add(V(G()*.025,G()*.025,G()*.025))]);g.add(line(cv.getPoints(28),k%3?'#ff9e57':'#ffd9a0',.24));for(let j=0;j<26;j++){const q=cv.getPoint(R()**.7);P.push([q.x+G()*.008,q.y+G()*.008,q.z+G()*.008,1,.8,.55])}}
+ g.add(cloud(P.length,.011,i=>P[i]),glow('#ffb36b',.3,.6));g.userData.spin=.09;return g},
+semesta(){const S=[...Array(150)].map(()=>{const d=V(G(),G(),G()).normalize().multiplyScalar(.5*R()**.34);return d}),E=[];S.forEach((s,i)=>S.map((q,j)=>[s.distanceTo(q),j]).sort((a,b)=>a[0]-b[0]).slice(1,5).forEach(([,j])=>j>i&&E.push([s,S[j]])));
+ const g=grp(cloud(17000,.0068,()=>{const[a,b]=E[R()*E.length|0],t=R(),w=.004+.016*Math.sin(t*3.14),q=a.clone().lerp(b,t),n=1-Math.sin(t*3.14);const c=mix([.35,.5,.95],[1,.86,.7],n);return[q.x+G()*w,q.y+G()*w,q.z+G()*w,...c]},{opacity:.85}),mesh(ball(.515,64),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,uniforms:{op:{value:1}},vertexShader:`varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform float op;varying vec3 n,v;void main(){float r=1.-abs(dot(n,v));gl_FragColor=vec4(mix(vec3(.9,.35,.15),vec3(1.,.75,.4),r),pow(r,3.)*.75*op);}`})));g.userData.spin=.07;return g}
+};
+function star(a,b,amp,f,gl,o){return grp(boil(a,b,amp,f,.3,26),glow(gl,1.85,o),glow(gl,1.3,o*.6))}
+/* lubang hitam dengan pembelokan cahaya: tiap piksel menelusuri jalur cahaya yang ditekuk gravitasi (satuan: jari-jari Schwarzschild).
+   Bayangannya digambar berdiameter 1 satuan, sama dengan ukuran cakrawala peristiwa di data */
+function lens({out,pow,hot,sp}){const u={t:{value:0},op:{value:1},ro:{value:out},pw:{value:pow},hot:{value:hot}};clocks.push(d=>u.t.value+=d*sp);
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:u,
+ vertexShader:`varying vec3 vP;varying vec3 vC;varying float vS;varying mat3 vR;void main(){vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);vS=length(modelViewMatrix[1].xyz);vR=mat3(modelViewMatrix)/vS;vec4 p=c+vec4(position.xy*vS,0.,0.);vP=p.xyz;vC=c.xyz;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`uniform float t,op,ro,pw,hot;varying vec3 vP;varying vec3 vC;varying float vS;varying mat3 vR;
+ float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+ float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float gas(float r,float a){vec2 d=vec2(cos(a),sin(a));return ns(vec3(d*2.2+9.,r*3.2))*.45+ns(vec3(d*5.+3.,r*8.5+4.))*.33+ns(vec3(d*9.+20.,r*19.))*.22;}
+ /* piringan gas: bagian dalam mengitari lebih cepat; dua fase dicampur supaya seratnya tidak terpilin habis */
+ vec4 disc(vec3 p,vec3 v){float r=length(p.xz);if(r<1.75||r>ro)return vec4(0.);float a=atan(p.z,p.x),w=5.2*inversesqrt(r*r*r),q=t/9.,f0=fract(q),f1=fract(q+.5);
+  float n=mix(gas(r,a+w*f0*9.*.45),gas(r+7.,a+w*f1*9.*.45),abs(f0*2.-1.));
+  float k=(r-1.75)/(ro-1.75),e=smoothstep(0.,.07,k)*(1.-smoothstep(.45+n*.35,.8+n*.25,k));
+  vec3 g=normalize(vec3(-p.z,0.,p.x));float b=sqrt(.5/r),D=pow(sqrt(1.-b*b)/(1.-b*dot(g,-v)),1.15);
+  float I=pw*D*(1.9*exp(-k*6.)+.62*exp(-k*1.9))*(.12+3.*n*n)*e;
+  vec3 c=vec3(1.,.27,.035)*I+vec3(.3,.4,.1)*I*I*.42+vec3(.1,.25,.3)*I*I*I*.12;c=mix(c,c*vec3(1.,1.15,1.35)+I*I*.12,hot);
+  return vec4(c,clamp(e*(.25+n*1.1)*(1.-k*.45),0.,.96));}
+ void main(){mat3 iR=transpose(vR);const float U=.1923;vec3 o=iR*(-vC)/(vS*U),v=normalize(iR*vP);
+  float b0=dot(o,v),RR=ro+1.5,q=b0*b0-dot(o,o)+RR*RR;vec2 uv=(vP-vC).xy/vS;float edge=1.-smoothstep(1.35,2.05,length(uv));if(q<0.||edge<=0.)discard;
+  vec3 p=o+v*max(0.,-b0-sqrt(q)),v0=v,hv=cross(p,v),col=vec3(0.);float L=dot(hv,hv),A=0.,mn=99.;bool fell=false;
+  p+=v*.12*h3(vec3(gl_FragCoord.xy,1.));
+  for(int i=0;i<170;i++){float r=length(p);mn=min(mn,r);if(r<1.02){fell=true;break;}if(r>RR+.6&&dot(p,v)>0.)break;
+   float dt=clamp((r-.9)*.105,.02,.75);vec3 ac=-1.5*L*p/(r*r*r*r*r);vec3 np=p+v*dt+.5*ac*dt*dt;vec3 nr=np;float r2=length(nr);v+=.5*(ac-1.5*L*np/(r2*r2*r2*r2*r2))*dt;
+   if(p.y*np.y<0.){vec3 x=mix(p,np,p.y/(p.y-np.y));vec4 d=disc(x,normalize(v));col+=(1.-A)*d.rgb*mix(.55,1.,d.a);A+=(1.-A)*d.a;if(A>.97)break;}
+   p=np;}
+  float a=A;
+  if(fell)a=1.;else{vec3 d=normalize(v);
+   /* bintang dan debu Bima Sakti di belakangnya ikut tertekuk */
+   float bend=smoothstep(.02,.35,length(d-v0));vec3 g=d*46.;vec3 id=floor(g);float s=h3(id+5.);vec3 c0=id+.5+(vec3(h3(id+1.),h3(id+2.),h3(id+3.))-.5)*.6;float st=step(.955,s)*exp(-dot(g-c0,g-c0)*55.);
+   float du=smoothstep(.45,.85,ns(d*5.+2.)*.6+ns(d*13.)*.4);vec3 bgc=mix(vec3(1.,.7,.45),vec3(.65,.8,1.),h3(id+8.))*st*1.1+vec3(.2,.1,.05)*du*.5*smoothstep(3.2,6.5,mn);col+=(1.-A)*bgc*edge;}
+  col+=vec3(1.,.38,.1)*pw*.13*exp(-pow(max(mn-1.6,0.)*.55,1.2))*(fell?0.:1.);
+  col=1.-exp(-col*1.25);float o2=op*edge;gl_FragColor=vec4(col*o2,a*o2);}`});
+ const q=mesh(new T.PlaneGeometry(4.2,4.2),m);q.frustumCulled=false;q.rotation.set(.17,0,.25);return grp(q)}
+function air(c,r,k){return mesh(ball(r,64),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{op:{value:1},c:{value:new T.Color(c)},k:{value:k}},vertexShader:`varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform vec3 c;uniform float op,k;varying vec3 n,v;void main(){float f=1.-abs(dot(n,v)),l=smoothstep(-.35,.7,dot(n,normalize(vec3(-3.,3.5,4.))));gl_FragColor=vec4(c,pow(f,2.6)*k*l*op);}`}))}
+function galaxy(n,size,op){const c=cloud(n,size,i=>{if(i<n*.2){const r=Math.abs(G())*.05;const a=R()*6.28;return[Math.cos(a)*r*1.9,G()*.018,Math.sin(a)*r*.8,1,.8,.5]}const arm=i%4,r=.07+.43*R()**.75,a=arm*1.5708+Math.log(r/.07)*2.1+G()*(.13+.1*(arm&1)),k=R();return[Math.cos(a)*r,G()*.007,Math.sin(a)*r,...(k<.05?[1,.35,.45]:mix([1,.88,.7],[.5,.7,1],clamp(r*2.3+G()*.15)))]},{opacity:op*.8});const g=grp(c,glow('#ffd9a0',.34,.6));return g}
+
+/* ---------- panggung ---------- */
+let ren;
+try{ren=new T.WebGLRenderer({canvas:$('stage'),antialias:true,alpha:true})}catch(e){ren=null}
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,60);cam.position.z=5;
+const sun=new T.DirectionalLight('#fff',3);sun.position.set(-3,3.5,4);scene.add(sun,new T.HemisphereLight('#ffffff','#5a6a80',1));const hemi=scene.children[1],rim=new T.DirectionalLight('#8cc4ff',3);rim.position.set(3.5,1.5,-4);scene.add(rim);
+let pos=0;const O=STOPS.map((s,i)=>{s.zm=Math.log10(s.m);s.z=Math.log10(s.m*(s.v||1));pos=[i&&s.o?STOPS[i-1].p[0]+s.o[0]*s.m:i?STOPS[i-1].p[0]:0,i&&s.o?STOPS[i-1].p[1]+s.o[1]*s.m:i?STOPS[i-1].p[1]:0];s.p=pos;s.c1=new T.Color(s.bg);{const h={};s.c1.getHSL(h);s.c1.setHSL(h.h,Math.min(h.s,.75),clamp(h.l,.1,.2))}return null});
+/* model dibangun saat pertama kali dibutuhkan supaya halaman cepat terbuka */
+function make(i){const outer=grp(B[STOPS[i].k]());const mats=[],spins=[];outer.traverse(o=>{const u=o.userData;if(u.spin||u.slow||u.sway||u.swim)spins.push(o);if(o.material&&!mats.some(m=>m.m===o.material)){const m=o.material;mats.push({m,o:m.opacity,t:m.transparent,s:m.userData.size})}});scene.add(outer);return O[i]={g:outer,mats,spins}}
+/* debu logaritmik: penanda gerak zoom */
+const dust=(()=>{const n=420,u=new Float32Array(n*3);for(let i=0;i<n;i++)u.set([R(),R()*6.2832,R()],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(u,3));const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{z:{value:0},c:{value:new T.Color()},px:{value:1}},vertexShader:`uniform float z,px;varying float a;void main(){float e=fract(position.x-z*.5);float r=pow(10.,e*2.-1.45);a=smoothstep(0.,.25,e)*(1.-smoothstep(.85,1.,e));vec4 p=vec4(cos(position.y)*r,sin(position.y)*r,-1.5,1.);gl_Position=projectionMatrix*viewMatrix*p;gl_PointSize=px*(1.+e*3.*position.z);}`,fragmentShader:`uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(c,a*.5);}`});const p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=-1;scene.add(p);return m})();
+
+/* langit berbintang: muncul begitu keluar dari Bumi, padam di luar galaksi */
+const sky=cloud(5200,.075,i=>{const d=V(G(),G()*(i%2?1:.13),G()).normalize(),q=20+R()*18,b=.25+.75*R()**3,c=R();d.applyAxisAngle(V(0,0,1),.5);return[d.x*q,d.y*q,d.z*q,...(c<.15?[1,.78,.6]:c<.4?[.7,.82,1]:[1,1,1]).map(v=>v*b)]});sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
+let W,H,K,seg,S0,PX;
+function size(){W=innerWidth;H=innerHeight;seg=Math.max(620,H*1.05);$('track').style.height=seg*N+H+'px';if(!ren)return;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W,H,false);const wide=W>=900;cam.aspect=W/H;S0=wide?0:H*.25;PX=wide?Math.min(W*.42,H*.68):Math.min(W*.68,H*.31);K=PX/H*2*5*Math.tan(Math.PI/12);cam.setViewOffset(W,H,wide?-W*.2:0,wide?0:H*.25,W,H);cam.updateProjectionMatrix();dust.uniforms.px.value=ren.getPixelRatio()*1.4}
+
+/* ---------- gulir -> skala ---------- */
+const scrub=$('scrub'),arts=[...document.querySelectorAll('article')];let cur=-1,p=0,turn=0,tilt=0,vel=0,ov=null,top0=400;
+const sup=n=>(n<0?'−':'')+Math.abs(n),fmt=new Intl.NumberFormat('id-ID',{maximumSignificantDigits:2});
+const UNITS=[[9.461e24,'miliar tahun cahaya'],[9.461e21,'juta tahun cahaya'],[9.461e15,'tahun cahaya'],[1e12,'miliar km'],[1e9,'juta km'],[1e3,'km'],[1,'meter'],[1e-3,'milimeter'],[1e-6,'mikrometer'],[1e-9,'nanometer',1e-11],[1e-15,'femtometer']];
+function human(m){for(const[v,n,lo]of UNITS)if(m>=(lo||v*.95))return fmt.format(m/v)+' '+n;return'lebih kecil dari proton'}
+function setStop(i){if(i===cur)return;const dir=i>cur?1:-1,old=arts[cur],a=arts[i];cur=i;
+ arts.forEach((x,j)=>{x.classList.toggle('on',j===i);x.inert=j!==i});
+ if(!calm){const q=a.querySelectorAll('.w');animate(q,{y:[dir*36,0],opacity:[0,1],rotate:[dir*5,0],duration:620,delay:stagger(60),ease:'outExpo'});animate(a.querySelectorAll('.kat,.num,p,dl'),{y:[dir*20,0],opacity:[0,1],duration:560,delay:stagger(70,{start:90}),ease:'outCubic'})}
+ top0=a.querySelector('.kat,.num').getBoundingClientRect().top;
+ [...$('list').querySelectorAll('button')].forEach(b=>+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ $('next').disabled=i===N;$('prev').disabled=!i;$('prev').style.opacity=i?1:.35;$('next').style.opacity=i<N?1:.35}
+const bg=new T.Color();let lastE,lastU;
+function frame(dt){
+ const target=ov?ov.p:clamp(scrollY/seg,0,N);if(ov)p=target;else p+=(target-p)*(calm?1:1-Math.exp(-dt*9));if(Math.abs(target-p)<1e-4)p=target;
+ const i=Math.min(N-2,Math.floor(p)),f=ss(.14,.86,p-i),A=STOPS[i],Z=STOPS[i+1],z=A.z+(Z.z-A.z)*f+.45*ss(.1,.9,p-(N-1)),U=10**z,zm=A.zm+(Z.zm-A.zm)*f;
+ setStop(Math.round(p));
+ const Ua=10**A.z,w=(U-Ua)/(10**Z.z-Ua),cx=A.p[0]+(Z.p[0]-A.p[0])*w,cy=A.p[1]+(Z.p[1]-A.p[1])*w;
+ bg.copy(A.c1).lerp(Z.c1,ss(.3,.7,f));root.style.setProperty('--halo',bg.getStyle());
+ const e=Math.floor(zm+.002);if(e!==lastE){lastE=e;$('liveN').innerHTML=`10<sup>${sup(e)}</sup> m`}const hu=human(10**zm);if(hu!==lastU)$('liveU').textContent=lastU=hu;
+ if(document.activeElement!==scrub||!scrubbing)scrub.value=p;scrub.style.setProperty('--at',p/N*100+'%');
+ const sp=ss(5.6,7,zm);
+ if(!ren)return;
+ vel*=Math.exp(-dt*3);turn+=vel*dt;clocks.forEach(c=>c(calm?0:dt));time+=calm?0:dt;
+ dust.uniforms.z.value=z;dust.uniforms.c.value.set('#dff1f5');
+ hemi.intensity=1-.8*sp;rim.intensity=3-2.5*sp;sky.material.opacity=sp*(1-ss(19.6,20.9,zm));sky.visible=sky.material.opacity>.01;sky.rotation.set(tilt*.4,turn*.4+time*.004,0);const tags=[];
+ for(let j=0;j<N;j++){const s=STOPS[j],r=s.m/U,op=ss(...(s.fi||[8,3.2]),r)*ss(...(s.fo||[.012,.05]),r);let o=O[j];if(op<=0.002){if(o)o.g.visible=false;continue}
+  if(!o)o=make(j);o.g.visible=true;const k=r*K;o.g.scale.setScalar(k);o.g.position.set((s.p[0]-cx)/U*K,(s.p[1]-cy)/U*K,r<.6&&s.m<(STOPS[cur]?.m||0)?.5*K:0);o.g.rotation.set(tilt,turn,0);if(j!==cur&&op>.4&&r>.07&&r<3)tags.push([j,o.g.position,r]);
+  for(const{m,o:b,t,s:sz}of o.mats){if(m.uniforms)m.uniforms.op.value=op;else{m.opacity=b*op*(m.userData.near?ss(.1,.6,r):1);const tr=t||op<.995;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}}if(sz)m.size=m.userData.size*k}
+  for(const q of o.spins){const u=q.userData;if(!calm){if(u.spin||u.slow)q.rotation.y+=dt*(u.spin||u.slow)}if(u.sway)q.rotation.y=(q.userData.y0??=q.rotation.y)+Math.sin(time*.6)*.35;if(u.swim){q.rotation.y=.45+Math.sin(time*.5)*.25;q.position.y=Math.sin(time*.9)*.02}}}
+ /* lubang hitam berat dihitung: turunkan ketajaman di layar kecil selama ia tampil */
+ const pr=W<900&&['sgra','m87','ton618'].some(k=>O[byKey[k]]?.g.visible)?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2);if(pr!==ren.getPixelRatio()){ren.setPixelRatio(pr);dust.uniforms.px.value=pr*1.4}
+ ren.render(scene,cam);label(tags)}
+/* label objek di sekitar fokus: ketuk untuk mendatanginya */
+const tagEl=STOPS.map((s,j)=>{const b=document.createElement('button');b.innerHTML=`${s.n}<small>${s.u.replace('sekitar ','')}</small>`;b.onclick=()=>{stop();go(j)};$('labels').append(b);return b}),vv=new T.Vector3();
+function label(tags){const used=[],show=new Set();if(!ov&&cur<N)for(const[j,g,r]of tags.sort((a,b)=>Math.abs(Math.log(a[2]))-Math.abs(Math.log(b[2])))){if(used.length>2)break;vv.copy(g).project(cam);let x=(vv.x+1)/2*W,y=(1-vv.y)/2*H;const R1=r*PX/2,cx0=W>=900?W*.7:W/2;if(Math.abs(x-cx0)<PX*.42||x+R1<24||x-R1>W-24)continue;
+  const lo=W>=900?Math.min(46*W/100,600)+20:66,x1=x;x=clamp(x,lo,W-66);if(Math.abs(x-x1)>R1+10)continue;y=clamp(y+R1+4,84,W>=900?H-170:top0-42);if(used.some(q=>Math.abs(q[0]-x)<130&&Math.abs(q[1]-y)<40))continue;used.push([x,y]);show.add(j);tagEl[j].style.transform=`translate(${x|0}px,${y|0}px) translateX(-50%)`}
+ tagEl.forEach((b,j)=>{const v=show.has(j)?'visible':'hidden';if(b.style.visibility!==v)b.style.visibility=v})}
+let time=0,last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!$('glos').open)frame(dt);requestAnimationFrame(loop)}
+
+/* ---------- kendali ---------- */
+let trip=null,playing=false;
+function go(i,ms){i=clamp(i,0,N);trip?.pause();const s={y:scrollY},to=i*seg,d=Math.abs(to-s.y)/seg;if(calm&&!ms){scrollTo(0,to);return}
+ trip=animate(s,{y:to,duration:ms||Math.min(5200,700+d*330),ease:ms?'linear':'inOutQuad',onUpdate:()=>scrollTo(0,s.y),onComplete:()=>ms&&stop()})}
+function stop(){trip?.pause();playing=false;$('playP').setAttribute('d','M8 5l11 7-11 7z');$('play').setAttribute('aria-label','Putar otomatis')}
+$('play').onclick=()=>{if(playing)return stop();if(cur===N)scrollTo(0,0);playing=true;$('playP').setAttribute('d','M7 5h4v14H7zM13 5h4v14h-4z');$('play').setAttribute('aria-label','Jeda');const from=scrollY/seg;go(N,Math.max(800,(N-from)*5200))};
+const step=d=>{stop();go(Math.round(clamp(scrollY/seg,0,N))+d)};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+for(const e of['wheel','touchstart'])addEventListener(e,ev=>{if(!ev.target.closest?.('button,input'))stop()},{passive:true});
+addEventListener('keydown',e=>{if($('menu').open||$('glos').open)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();step(-1)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key))stop()});
+let drag=null;addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,dialog'))drag=e.clientX});addEventListener('pointermove',e=>{if(drag===null)return;if(e.pointerType==='mouse')tilt=clamp(tilt+e.movementY*.006,-1.2,1.2);const d=(e.clientX-drag)*.009;drag=e.clientX;turn+=d;vel=d*18});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>drag=null);
+$('list').innerHTML=BAB.map((b,k)=>`<section><h3>${b[0]}</h3><ol>${STOPS.map((s,i)=>s.b===k?`<li><button data-i="${i}" style="--c:#${s.c1.getHexString()}"><span>${s.n}</span><span>${s.u.replace("sekitar ","± ")}</span></button></li>`:'').join('')}</ol></section>`).join('')+`<section><h3>Penutup</h3><ol><li><button data-i="${N}" style="--c:#8fb8d8"><span>Segala sesuatu menurut ukuran</span><span>QS 54:49</span></button></li></ol></section>`;
+$('menuQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('list').querySelectorAll('section').forEach(c=>{let on=false;c.querySelectorAll('li').forEach(l=>{l.hidden=!l.textContent.toLowerCase().includes(q);on||=!l.hidden});c.hidden=!on})};
+/* penggeser perjalanan */
+let scrubbing=false;scrub.max=N;scrub.oninput=()=>{stop();scrubbing=true;scrollTo(0,scrub.value*seg);scrub.setAttribute('aria-valuetext',STOPS[Math.round(scrub.value)]?.n||'Penutup')};for(const e of['change','pointerup','blur'])scrub.addEventListener(e,()=>scrubbing=false);
+$('again').onclick=()=>{stop();go(0)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();stop();go(+b.dataset.i)}};
+$('menuBtn').onclick=()=>{stop();leave();$('menuQ').value='';$('menuQ').oninput({target:$('menuQ')});$('menu').showModal();$('closeMenu').focus();$('list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};$('closeMenu').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+
+/* glosarium: punya alamat sendiri, #glosarium */
+const glos=$('glos'),rows=[...glos.querySelectorAll('[data-g]')];
+function filterG(q){q=q.trim().toLowerCase();let any=false;glos.querySelectorAll('section').forEach(s=>{let on=false;s.querySelectorAll('[data-g]').forEach(d=>{const h=!q||(d.querySelector('dt').textContent+' '+d.querySelector('dd').firstChild.textContent).toLowerCase().includes(q);d.hidden=!h;on||=h});s.hidden=!on;any||=on});$('glosNone').hidden=any}
+function openG(i){stop();leave();$('glosQ').value='';filterG('');rows.forEach(d=>d.classList.remove('hit'));if(!glos.open)glos.showModal();if(i===undefined){glos.scrollTop=0;$('closeGlos').focus()}else{const d=rows[i];d.classList.add('hit');d.scrollIntoView({block:'center'});$('closeGlos').focus({preventScroll:true})}if(location.hash!=='#glosarium')location.hash='glosarium'}
+glos.addEventListener('close',()=>{if(location.hash==='#glosarium')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
+$('glosBtn').onclick=()=>openG();$('closeGlos').onclick=()=>glos.close();$('glosQ').oninput=e=>{glos.scrollTop=0;filterG(e.target.value)};
+$('stops').addEventListener('click',e=>{const b=e.target.closest('.t');if(b){e.preventDefault();openG(+b.dataset.t)}});
+$('glosList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){glos.close();go(+b.dataset.go)}});
+addEventListener('hashchange',()=>{if(location.hash==='#glosarium'){if(!glos.open)openG()}else if(glos.open)glos.close()});
+
+/* pembuka: mulai dari alam semesta, lalu menukik sampai panjang Planck */
+function leave(){if(!root.classList.contains('intro'))return;root.classList.remove('intro');if(ov?.a)ov.a.pause();ov=null;p=scrollY/seg;cur=-1}
+$('start').onclick=()=>{if(calm){leave();return}root.classList.remove('intro');root.classList.add('dive');scrollTo(0,0);animate(ov,{p:0,duration:7500,ease:'inOutSine',onComplete:()=>{ov=null;root.classList.remove('dive');cur=-1}})};
+window.siap=true;if(scrollY>10||location.hash==='#glosarium'||!ren)root.classList.remove('intro');else ov={p:N-1};
+$('start').disabled=false;
+/* siapkan semua model sedikit demi sedikit supaya perjalanan mulus */
+if(ren){let n=0;const next=()=>{if(n>=N){$('load').style.visibility='hidden';return}if(!O[n])make(n).g.visible=false;n++;$('loadT').textContent=`Menyiapkan objek ${n} dari ${N}`;$('loadB').style.width=n/N*100+'%';setTimeout(next,24)};setTimeout(next,300)}
+root.classList.add('js');size();if(location.hash==='#glosarium')openG();
+let lastW=innerWidth;addEventListener('resize',()=>{const at=scrollY/seg,w=innerWidth;if(w===lastW&&Math.abs(innerHeight-H)<130){return}lastW=w;size();scrollTo(0,at*seg)});
+p=scrollY/seg;requestAnimationFrame(loop);
+</script>
+</body>
+</html>
